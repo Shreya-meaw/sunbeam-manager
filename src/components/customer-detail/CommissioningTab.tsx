@@ -10,56 +10,95 @@ import { Loader2 } from "lucide-react";
 
 export const CommissioningTab = ({ customerId }: { customerId: string }) => {
   const [commissioning, setCommissioning] = useState<any>(null);
+  const [meterFitting, setMeterFitting] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState({
+  const [commissioningData, setCommissioningData] = useState({
     report_text: "",
     subsidy_received_date: "",
   });
+  const [meterData, setMeterData] = useState({
+    generation_meter_no: "",
+    adani_meter_no: "",
+    system_start_date: "",
+  });
 
-  const fetchCommissioning = async () => {
-    const { data } = await supabase
+  const fetchData = async () => {
+    const { data: commData } = await supabase
       .from("commissioning")
       .select("*")
       .eq("customer_id", customerId)
       .maybeSingle();
-    
-    if (data) {
-      setCommissioning(data);
-      setFormData({
-        report_text: data.report_text || "",
-        subsidy_received_date: data.subsidy_received_date || "",
+
+    if (commData) {
+      setCommissioning(commData);
+      setCommissioningData({
+        report_text: commData.report_text || "",
+        subsidy_received_date: commData.subsidy_received_date || "",
+      });
+    }
+
+    const { data: meterData } = await supabase
+      .from("meter_fitting")
+      .select("*")
+      .eq("customer_id", customerId)
+      .maybeSingle();
+
+    if (meterData) {
+      setMeterFitting(meterData);
+      setMeterData({
+        generation_meter_no: meterData.generation_meter_no || "",
+        adani_meter_no: meterData.adani_meter_no || "",
+        system_start_date: meterData.system_start_date || "",
       });
     }
   };
 
   useEffect(() => {
-    fetchCommissioning();
+    fetchData();
   }, [customerId]);
 
   const handleSave = async () => {
     setIsLoading(true);
-    const data = {
-      ...formData,
+
+    const commData = {
+      ...commissioningData,
       customer_id: customerId,
     };
 
-    let error;
+    let commError;
     if (commissioning) {
-      ({ error } = await supabase
+      ({ error: commError } = await supabase
         .from("commissioning")
-        .update(data)
+        .update(commData)
         .eq("id", commissioning.id));
     } else {
-      ({ error } = await supabase
+      ({ error: commError } = await supabase
         .from("commissioning")
-        .insert([data]));
+        .insert([commData]));
     }
 
-    if (error) {
-      toast.error("Failed to save commissioning data");
+    const mData = {
+      ...meterData,
+      customer_id: customerId,
+    };
+
+    let meterError;
+    if (meterFitting) {
+      ({ error: meterError } = await supabase
+        .from("meter_fitting")
+        .update(mData)
+        .eq("id", meterFitting.id));
     } else {
-      toast.success("Commissioning data saved");
-      fetchCommissioning();
+      ({ error: meterError } = await supabase
+        .from("meter_fitting")
+        .insert([mData]));
+    }
+
+    if (commError || meterError) {
+      toast.error("Failed to save data");
+    } else {
+      toast.success("Data saved successfully");
+      fetchData();
     }
     setIsLoading(false);
   };
@@ -71,11 +110,38 @@ export const CommissioningTab = ({ customerId }: { customerId: string }) => {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-4">
+          <div className="text-lg font-semibold">Meter Fitting</div>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label>Generation Meter No.</Label>
+              <Input
+                value={meterData.generation_meter_no}
+                onChange={(e) => setMeterData({ ...meterData, generation_meter_no: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Adani Meter No.</Label>
+              <Input
+                value={meterData.adani_meter_no}
+                onChange={(e) => setMeterData({ ...meterData, adani_meter_no: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>System Start Date</Label>
+              <Input
+                type="date"
+                value={meterData.system_start_date}
+                onChange={(e) => setMeterData({ ...meterData, system_start_date: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="text-lg font-semibold mt-6">Commissioning Report</div>
           <div className="space-y-2">
-            <Label>Commissioning Report</Label>
+            <Label>Report Details</Label>
             <Textarea
-              value={formData.report_text}
-              onChange={(e) => setFormData({ ...formData, report_text: e.target.value })}
+              value={commissioningData.report_text}
+              onChange={(e) => setCommissioningData({ ...commissioningData, report_text: e.target.value })}
               rows={5}
               placeholder="Enter commissioning report details..."
             />
@@ -84,8 +150,8 @@ export const CommissioningTab = ({ customerId }: { customerId: string }) => {
             <Label>Subsidy Received Date</Label>
             <Input
               type="date"
-              value={formData.subsidy_received_date}
-              onChange={(e) => setFormData({ ...formData, subsidy_received_date: e.target.value })}
+              value={commissioningData.subsidy_received_date}
+              onChange={(e) => setCommissioningData({ ...commissioningData, subsidy_received_date: e.target.value })}
             />
           </div>
         </div>

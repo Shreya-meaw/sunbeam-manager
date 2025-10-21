@@ -8,42 +8,46 @@ const Dashboard = () => {
   const [stats, setStats] = useState({
     totalCustomers: 0,
     pendingDocs: 0,
-    inProgress: 0,
-    commissioned: 0,
+    pendingQC: 0,
+    commissionedToday: 0,
   });
 
   useEffect(() => {
     const fetchStats = async () => {
       const { data: customers } = await supabase.from("customers").select("*");
 
-      const { data: checklistData } = await supabase
-        .from("checklist_items")
-        .select("status, customer_id");
+      const { data: documents } = await supabase
+        .from("documents")
+        .select("upload_status");
 
-      const { data: commissioningData } = await supabase
-        .from("commissioning")
-        .select("customer_id");
+      const { data: inspections } = await supabase
+        .from("inspection_qc")
+        .select("inspection_approval");
+
+      const { data: meterFitting } = await supabase
+        .from("meter_fitting")
+        .select("system_start_date");
 
       const total = customers?.length || 0;
 
-      const inProgressCustomers = new Set();
-      checklistData?.forEach((item) => {
-        if (item.status === "in_progress" || item.status === "pending") {
-          inProgressCustomers.add(item.customer_id);
-        }
-      });
+      const pendingDocs = documents?.filter(d =>
+        d.upload_status === "pending" || !d.upload_status
+      ).length || 0;
 
-      const commissionedIds = new Set(commissioningData?.map(c => c.customer_id) || []);
+      const pendingQC = inspections?.filter(i =>
+        !i.inspection_approval || i.inspection_approval === "pending"
+      ).length || 0;
 
-      const commissioned = commissionedIds.size;
-      const inProgress = inProgressCustomers.size - commissioned;
-      const pending = total - inProgress - commissioned;
+      const today = new Date().toISOString().split('T')[0];
+      const commissionedToday = meterFitting?.filter(m =>
+        m.system_start_date === today
+      ).length || 0;
 
       setStats({
         totalCustomers: total,
-        pendingDocs: pending,
-        inProgress,
-        commissioned,
+        pendingDocs,
+        pendingQC,
+        commissionedToday,
       });
     };
 
@@ -55,29 +59,29 @@ const Dashboard = () => {
       title: "Total Customers",
       value: stats.totalCustomers,
       icon: Users,
-      color: "text-primary",
-      bgColor: "bg-primary/10",
+      color: "text-blue-600",
+      bgColor: "bg-blue-100",
     },
     {
-      title: "Pending Projects",
+      title: "Pending Documents",
       value: stats.pendingDocs,
       icon: FileText,
-      color: "text-destructive",
-      bgColor: "bg-destructive/10",
+      color: "text-orange-600",
+      bgColor: "bg-orange-100",
     },
     {
-      title: "In Progress",
-      value: stats.inProgress,
+      title: "Pending QC",
+      value: stats.pendingQC,
       icon: Clock,
-      color: "text-warning",
-      bgColor: "bg-warning/10",
+      color: "text-amber-600",
+      bgColor: "bg-amber-100",
     },
     {
-      title: "Commissioned",
-      value: stats.commissioned,
+      title: "Commissioned Today",
+      value: stats.commissionedToday,
       icon: CheckCircle,
-      color: "text-success",
-      bgColor: "bg-success/10",
+      color: "text-green-600",
+      bgColor: "bg-green-100",
     },
   ];
 

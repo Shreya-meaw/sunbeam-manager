@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus } from "lucide-react";
+import { Plus, Upload, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 
 const DOCUMENT_TYPES = [
   "Aadhaar Card",
@@ -66,10 +67,58 @@ export const DocumentsTab = ({ customerId }: { customerId: string }) => {
     }
   };
 
+  const handleMarkAllReceived = async () => {
+    const { error } = await supabase
+      .from("documents")
+      .update({ upload_status: "received", upload_date: new Date().toISOString().split('T')[0] })
+      .eq("customer_id", customerId);
+
+    if (error) {
+      toast.error("Failed to mark documents as received");
+    } else {
+      toast.success("All documents marked as received");
+      fetchDocuments();
+    }
+  };
+
+  const handleFileUpload = async (docId: string, file: File) => {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${customerId}/${docId}/${Date.now()}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('documents')
+      .upload(fileName, file);
+
+    if (uploadError) {
+      toast.error("Failed to upload file");
+      return;
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from('documents')
+      .getPublicUrl(fileName);
+
+    const { error: updateError } = await supabase
+      .from("documents")
+      .update({ file_url: publicUrl, upload_status: "uploaded", upload_date: new Date().toISOString().split('T')[0] })
+      .eq("id", docId);
+
+    if (updateError) {
+      toast.error("Failed to update document");
+    } else {
+      toast.success("File uploaded successfully");
+      fetchDocuments();
+    }
+  };
+
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Document Management</CardTitle>
+        <Button onClick={handleMarkAllReceived} variant="outline" size="sm">
+          <Check className="mr-2 h-4 w-4" />
+          Mark All Received
+        </Button>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid grid-cols-3 gap-4">
@@ -87,21 +136,6 @@ export const DocumentsTab = ({ customerId }: { customerId: string }) => {
             </select>
           </div>
           <div className="space-y-2">
-            <Label>Upload Status</Label>
-            <Input
-              value={newDoc.upload_status}
-              onChange={(e) => setNewDoc({ ...newDoc, upload_status: e.target.value })}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Upload Date</Label>
-            <Input
-              type="date"
-              value={newDoc.upload_date}
-              onChange={(e) => setNewDoc({ ...newDoc, upload_date: e.target.value })}
-            />
-          </div>
-          <div className="space-y-2">
             <Label>Done By</Label>
             <Input
               value={newDoc.done_by}
@@ -115,12 +149,12 @@ export const DocumentsTab = ({ customerId }: { customerId: string }) => {
               onChange={(e) => setNewDoc({ ...newDoc, submitted_to: e.target.value })}
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2 col-span-3">
             <Label>Notes</Label>
             <Textarea
               value={newDoc.notes}
               onChange={(e) => setNewDoc({ ...newDoc, notes: e.target.value })}
-              rows={1}
+              rows={2}
             />
           </div>
         </div>
@@ -133,6 +167,7 @@ export const DocumentsTab = ({ customerId }: { customerId: string }) => {
           <TableHeader>
             <TableRow>
               <TableHead>Document</TableHead>
+              <TableHead>Upload</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Upload Date</TableHead>
               <TableHead>Done By</TableHead>
@@ -144,16 +179,38 @@ export const DocumentsTab = ({ customerId }: { customerId: string }) => {
             {documents.map((doc) => (
               <TableRow key={doc.id}>
                 <TableCell className="font-medium">{doc.document_name}</TableCell>
-                <TableCell>{doc.upload_status || "-"}</TableCell>
+                <TableCell>
+                  <label htmlFor={`file-${doc.id}`} className="cursor-pointer">
+                    <Button size="sm" variant="outline" asChild>
+                      <span>
+                        <Upload className="h-4 w-4" />
+                      </span>
+                    </Button>
+                  </label>
+                  <input
+                    id={`file-${doc.id}`}
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleFileUpload(doc.id, file);
+                    }}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Badge variant={doc.upload_status === "received" || doc.upload_status === "uploaded" ? "default" : "secondary"}>
+                    {doc.upload_status || "pending"}
+                  </Badge>
+                </TableCell>
                 <TableCell>{doc.upload_date || "-"}</TableCell>
                 <TableCell>{doc.done_by || "-"}</TableCell>
                 <TableCell>{doc.submitted_to || "-"}</TableCell>
-                <TableCell>{doc.notes || "-"}</TableCell>
+                <TableCell className="max-w-xs truncate">{doc.notes || "-"}</TableCell>
               </TableRow>
             ))}
             {documents.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground">
+                <TableCell colSpan={7} className="text-center text-muted-foreground">
                   No documents added yet
                 </TableCell>
               </TableRow>
