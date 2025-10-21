@@ -15,17 +15,35 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchStats = async () => {
       const { data: customers } = await supabase.from("customers").select("*");
-      
+
+      const { data: checklistData } = await supabase
+        .from("checklist_items")
+        .select("status, customer_id");
+
+      const { data: commissioningData } = await supabase
+        .from("commissioning")
+        .select("customer_id");
+
       const total = customers?.length || 0;
-      const pending = customers?.filter(c => c.status === "pending").length || 0;
-      const inProgress = customers?.filter(c => c.status === "in_progress").length || 0;
-      const completed = customers?.filter(c => c.status === "completed").length || 0;
+
+      const inProgressCustomers = new Set();
+      checklistData?.forEach((item) => {
+        if (item.status === "in_progress" || item.status === "pending") {
+          inProgressCustomers.add(item.customer_id);
+        }
+      });
+
+      const commissionedIds = new Set(commissioningData?.map(c => c.customer_id) || []);
+
+      const commissioned = commissionedIds.size;
+      const inProgress = inProgressCustomers.size - commissioned;
+      const pending = total - inProgress - commissioned;
 
       setStats({
         totalCustomers: total,
         pendingDocs: pending,
         inProgress,
-        commissioned: completed,
+        commissioned,
       });
     };
 

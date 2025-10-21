@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -26,7 +25,6 @@ export const EditCustomerDialog = ({ open, onOpenChange, customer, onSuccess }: 
     system_capacity: "",
     order_amount: "",
     order_date: "",
-    status: "pending",
   });
 
   useEffect(() => {
@@ -36,10 +34,9 @@ export const EditCustomerDialog = ({ open, onOpenChange, customer, onSuccess }: 
         consumer_number: customer.consumer_number || "",
         mobile_number: customer.mobile_number || "",
         address: customer.address || "",
-        system_capacity: customer.system_capacity?.toString() || "",
+        system_capacity: customer.system_capacity_kw?.toString() || "",
         order_amount: customer.order_amount?.toString() || "",
         order_date: customer.order_date || "",
-        status: customer.status || "pending",
       });
     }
   }, [customer]);
@@ -50,9 +47,13 @@ export const EditCustomerDialog = ({ open, onOpenChange, customer, onSuccess }: 
 
     try {
       const data: any = {
-        ...formData,
-        system_capacity: formData.system_capacity ? parseFloat(formData.system_capacity) : null,
+        customer_name: formData.customer_name,
+        consumer_number: formData.consumer_number || null,
+        mobile_number: formData.mobile_number,
+        address: formData.address || null,
+        system_capacity_kw: formData.system_capacity ? parseFloat(formData.system_capacity) : null,
         order_amount: formData.order_amount ? parseFloat(formData.order_amount) : null,
+        order_date: formData.order_date || null,
       };
 
       const { error } = await supabase
@@ -145,23 +146,6 @@ export const EditCustomerDialog = ({ open, onOpenChange, customer, onSuccess }: 
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="status">Status</Label>
-              <Select
-                value={formData.status}
-                onValueChange={(value) => setFormData({ ...formData, status: value })}
-                disabled={isLoading}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="in_progress">In Progress</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
           </div>
 
           <div className="space-y-2">

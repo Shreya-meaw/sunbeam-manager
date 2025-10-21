@@ -26,12 +26,12 @@ export const ChecklistTab = ({ customerId }: { customerId: string }) => {
     remark: "",
     status: "pending",
     done_by: "",
-    completion_date: "",
+    date: "",
   });
 
   const fetchTasks = async () => {
     const { data } = await supabase
-      .from("solar_checklist")
+      .from("checklist_items")
       .select("*")
       .eq("customer_id", customerId);
     setTasks(data || []);
@@ -50,7 +50,7 @@ export const ChecklistTab = ({ customerId }: { customerId: string }) => {
     const data: any = { ...newTask, customer_id: customerId };
 
     const { error } = await supabase
-      .from("solar_checklist")
+      .from("checklist_items")
       .insert([data]);
 
     if (error) {
@@ -63,7 +63,7 @@ export const ChecklistTab = ({ customerId }: { customerId: string }) => {
         remark: "",
         status: "pending",
         done_by: "",
-        completion_date: "",
+        date: "",
       });
     }
   };
@@ -71,11 +71,11 @@ export const ChecklistTab = ({ customerId }: { customerId: string }) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "pending":
-        return "bg-destructive/10 text-destructive";
+        return "bg-orange-100 text-orange-700";
       case "in_progress":
-        return "bg-warning/10 text-warning";
-      case "completed":
-        return "bg-success/10 text-success";
+        return "bg-blue-100 text-blue-700";
+      case "done":
+        return "bg-green-100 text-green-700";
       default:
         return "";
     }
@@ -113,7 +113,7 @@ export const ChecklistTab = ({ customerId }: { customerId: string }) => {
               <SelectContent>
                 <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="in_progress">In Progress</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="done">Done</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -125,11 +125,11 @@ export const ChecklistTab = ({ customerId }: { customerId: string }) => {
             />
           </div>
           <div className="space-y-2">
-            <Label>Completion Date</Label>
+            <Label>Date</Label>
             <Input
               type="date"
-              value={newTask.completion_date}
-              onChange={(e) => setNewTask({ ...newTask, completion_date: e.target.value })}
+              value={newTask.date}
+              onChange={(e) => setNewTask({ ...newTask, date: e.target.value })}
             />
           </div>
           <div className="col-span-2 space-y-2">
@@ -166,7 +166,7 @@ export const ChecklistTab = ({ customerId }: { customerId: string }) => {
                   </Badge>
                 </TableCell>
                 <TableCell>{task.done_by || "-"}</TableCell>
-                <TableCell>{task.completion_date || "-"}</TableCell>
+                <TableCell>{task.date || "-"}</TableCell>
                 <TableCell>{task.remark || "-"}</TableCell>
               </TableRow>
             ))}

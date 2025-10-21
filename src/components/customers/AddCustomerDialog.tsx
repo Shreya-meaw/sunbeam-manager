@@ -14,7 +14,7 @@ const customerSchema = z.object({
   consumer_number: z.string().optional(),
   mobile_number: z.string().min(10, "Mobile number must be at least 10 digits"),
   address: z.string().optional(),
-  system_capacity: z.number().positive("Capacity must be positive").optional(),
+  system_capacity_kw: z.number().positive("Capacity must be positive").optional(),
   order_amount: z.number().positive("Amount must be positive").optional(),
   order_date: z.string().optional(),
 });
@@ -43,10 +43,18 @@ export const AddCustomerDialog = ({ open, onOpenChange, onSuccess }: AddCustomer
     setErrors({});
 
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("User not authenticated");
+
       const data = {
-        ...formData,
-        system_capacity: formData.system_capacity ? parseFloat(formData.system_capacity) : undefined,
-        order_amount: formData.order_amount ? parseFloat(formData.order_amount) : undefined,
+        customer_name: formData.customer_name,
+        consumer_number: formData.consumer_number || null,
+        mobile_number: formData.mobile_number,
+        address: formData.address || null,
+        system_capacity_kw: formData.system_capacity ? parseFloat(formData.system_capacity) : null,
+        order_amount: formData.order_amount ? parseFloat(formData.order_amount) : null,
+        order_date: formData.order_date || null,
+        user_id: user.id,
       };
 
       customerSchema.parse(data);

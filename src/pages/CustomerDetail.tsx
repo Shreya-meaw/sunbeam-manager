@@ -41,12 +41,12 @@ const CustomerDetail = () => {
 
   const fetchCustomer = async () => {
     if (!id) return;
-    
+
     const { data, error } = await supabase
       .from("customers")
       .select("*")
       .eq("id", id)
-      .single();
+      .maybeSingle();
 
     if (data && !error) {
       setCustomer(data);
@@ -73,18 +73,6 @@ const CustomerDetail = () => {
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "bg-destructive/10 text-destructive";
-      case "in_progress":
-        return "bg-warning/10 text-warning";
-      case "completed":
-        return "bg-success/10 text-success";
-      default:
-        return "";
-    }
-  };
 
   if (!customer) {
     return (
@@ -108,9 +96,6 @@ const CustomerDetail = () => {
               <h1 className="text-3xl font-bold">{customer.customer_name}</h1>
               <p className="text-muted-foreground">Consumer: {customer.consumer_number || "N/A"}</p>
             </div>
-            <Badge className={getStatusColor(customer.status)}>
-              {customer.status.replace("_", " ").toUpperCase()}
-            </Badge>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setEditDialogOpen(true)}>
@@ -136,7 +121,7 @@ const CustomerDetail = () => {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">System Capacity</p>
-                <p className="font-medium">{customer.system_capacity || "N/A"} kW</p>
+                <p className="font-medium">{customer.system_capacity_kw || "N/A"} kW</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Order Amount</p>

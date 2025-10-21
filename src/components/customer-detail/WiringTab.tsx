@@ -15,7 +15,7 @@ export const WiringTab = ({ customerId }: { customerId: string }) => {
     start_date: "",
     end_date: "",
     pv_module_no: "",
-    aggregate_capacity: "",
+    aggregate_capacity_kwp: "",
     inverter_type: "",
     ac_voltage: "",
     mounting_structure: "",
@@ -29,7 +29,7 @@ export const WiringTab = ({ customerId }: { customerId: string }) => {
       .from("wiring_status")
       .select("*")
       .eq("customer_id", customerId)
-      .single();
+      .maybeSingle();
     
     if (data) {
       setWiring(data);
@@ -38,7 +38,7 @@ export const WiringTab = ({ customerId }: { customerId: string }) => {
         start_date: data.start_date || "",
         end_date: data.end_date || "",
         pv_module_no: data.pv_module_no || "",
-        aggregate_capacity: data.aggregate_capacity?.toString() || "",
+        aggregate_capacity_kwp: data.aggregate_capacity_kwp?.toString() || "",
         inverter_type: data.inverter_type || "",
         ac_voltage: data.ac_voltage || "",
         mounting_structure: data.mounting_structure || "",
@@ -56,8 +56,17 @@ export const WiringTab = ({ customerId }: { customerId: string }) => {
   const handleSave = async () => {
     setIsLoading(true);
     const data: any = {
-      ...formData,
-      aggregate_capacity: formData.aggregate_capacity ? parseFloat(formData.aggregate_capacity) : null,
+      technician_name: formData.technician_name || null,
+      start_date: formData.start_date || null,
+      end_date: formData.end_date || null,
+      pv_module_no: formData.pv_module_no || null,
+      aggregate_capacity_kwp: formData.aggregate_capacity_kwp ? parseFloat(formData.aggregate_capacity_kwp) : null,
+      inverter_type: formData.inverter_type || null,
+      ac_voltage: formData.ac_voltage || null,
+      mounting_structure: formData.mounting_structure || null,
+      dcdb: formData.dcdb || null,
+      acdb: formData.acdb || null,
+      cables: formData.cables || null,
       customer_id: customerId,
     };
 
@@ -124,8 +133,8 @@ export const WiringTab = ({ customerId }: { customerId: string }) => {
             <Input
               type="number"
               step="0.01"
-              value={formData.aggregate_capacity}
-              onChange={(e) => setFormData({ ...formData, aggregate_capacity: e.target.value })}
+              value={formData.aggregate_capacity_kwp}
+              onChange={(e) => setFormData({ ...formData, aggregate_capacity_kwp: e.target.value })}
             />
           </div>
           <div className="space-y-2">

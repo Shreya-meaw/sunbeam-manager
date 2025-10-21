@@ -15,10 +15,9 @@ interface Customer {
   consumer_number: string;
   mobile_number: string;
   address: string;
-  system_capacity: number;
+  system_capacity_kw: number;
   order_amount: number;
   order_date: string;
-  status: "pending" | "in_progress" | "completed";
 }
 
 const Customers = () => {
@@ -47,22 +46,6 @@ const Customers = () => {
     customer.consumer_number?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "bg-destructive/10 text-destructive";
-      case "in_progress":
-        return "bg-warning/10 text-warning";
-      case "completed":
-        return "bg-success/10 text-success";
-      default:
-        return "";
-    }
-  };
-
-  const getStatusLabel = (status: string) => {
-    return status.replace("_", " ").toUpperCase();
-  };
 
   return (
     <DashboardLayout>
@@ -99,11 +82,8 @@ const Customers = () => {
                   <div className="flex items-center gap-4 text-sm text-muted-foreground">
                     <span>Consumer: {customer.consumer_number || "N/A"}</span>
                     <span>Mobile: {customer.mobile_number}</span>
-                    <span>Capacity: {customer.system_capacity} kW</span>
+                    <span>Capacity: {customer.system_capacity_kw} kW</span>
                   </div>
-                  <Badge className={getStatusColor(customer.status)}>
-                    {getStatusLabel(customer.status)}
-                  </Badge>
                 </div>
                 <Button
                   variant="outline"
