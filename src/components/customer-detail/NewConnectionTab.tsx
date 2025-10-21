@@ -19,12 +19,12 @@ export const NewConnectionTab = ({ customerId }: { customerId: string }) => {
     notes: "",
     done_by: "",
     handed_to: "",
-    date_handed: "",
+    date: "",
   });
 
   const fetchRecords = async () => {
     const { data } = await supabase
-      .from("new_connection")
+      .from("new_connection_docs")
       .select("*")
       .eq("customer_id", customerId);
     setRecords(data || []);
@@ -41,7 +41,7 @@ export const NewConnectionTab = ({ customerId }: { customerId: string }) => {
     }
 
     const { error } = await supabase
-      .from("new_connection")
+      .from("new_connection_docs")
       .insert([{ ...newRecord, customer_id: customerId }]);
 
     if (error) {
@@ -56,7 +56,7 @@ export const NewConnectionTab = ({ customerId }: { customerId: string }) => {
         notes: "",
         done_by: "",
         handed_to: "",
-        date_handed: "",
+        date: "",
       });
     }
   };
@@ -109,11 +109,11 @@ export const NewConnectionTab = ({ customerId }: { customerId: string }) => {
             />
           </div>
           <div className="space-y-2">
-            <Label>Date Handed</Label>
+            <Label>Date</Label>
             <Input
               type="date"
-              value={newRecord.date_handed}
-              onChange={(e) => setNewRecord({ ...newRecord, date_handed: e.target.value })}
+              value={newRecord.date}
+              onChange={(e) => setNewRecord({ ...newRecord, date: e.target.value })}
             />
           </div>
           <div className="col-span-3 space-y-2">
@@ -150,7 +150,7 @@ export const NewConnectionTab = ({ customerId }: { customerId: string }) => {
                 <TableCell>{record.upload_date || "-"}</TableCell>
                 <TableCell>{record.done_by || "-"}</TableCell>
                 <TableCell>{record.handed_to || "-"}</TableCell>
-                <TableCell>{record.date_handed || "-"}</TableCell>
+                <TableCell>{record.date || "-"}</TableCell>
                 <TableCell>{record.notes || "-"}</TableCell>
               </TableRow>
             ))}

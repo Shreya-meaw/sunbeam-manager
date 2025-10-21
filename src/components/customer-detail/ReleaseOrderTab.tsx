@@ -11,8 +11,8 @@ export const ReleaseOrderTab = ({ customerId }: { customerId: string }) => {
   const [releaseOrder, setReleaseOrder] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    release_date: "",
-    release_number: "",
+    date: "",
+    number: "",
   });
 
   const fetchReleaseOrder = async () => {
@@ -20,13 +20,13 @@ export const ReleaseOrderTab = ({ customerId }: { customerId: string }) => {
       .from("release_order")
       .select("*")
       .eq("customer_id", customerId)
-      .single();
+      .maybeSingle();
     
     if (data) {
       setReleaseOrder(data);
       setFormData({
-        release_date: data.release_date || "",
-        release_number: data.release_number || "",
+        date: data.date || "",
+        number: data.number || "",
       });
     }
   };
@@ -71,18 +71,18 @@ export const ReleaseOrderTab = ({ customerId }: { customerId: string }) => {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label>Release Date</Label>
+            <Label>Date</Label>
             <Input
               type="date"
-              value={formData.release_date}
-              onChange={(e) => setFormData({ ...formData, release_date: e.target.value })}
+              value={formData.date}
+              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
             />
           </div>
           <div className="space-y-2">
-            <Label>Release Number</Label>
+            <Label>Number</Label>
             <Input
-              value={formData.release_number}
-              onChange={(e) => setFormData({ ...formData, release_number: e.target.value })}
+              value={formData.number}
+              onChange={(e) => setFormData({ ...formData, number: e.target.value })}
             />
           </div>
         </div>

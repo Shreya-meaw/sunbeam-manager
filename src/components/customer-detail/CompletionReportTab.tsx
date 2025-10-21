@@ -29,12 +29,12 @@ export const CompletionReportTab = ({ customerId }: { customerId: string }) => {
     remark: "",
     status: "pending",
     done_by: "",
-    completion_date: "",
+    date: "",
   });
 
   const fetchReports = async () => {
     const { data } = await supabase
-      .from("completion_report")
+      .from("completion_report_docs")
       .select("*")
       .eq("customer_id", customerId);
     setReports(data || []);
@@ -52,7 +52,7 @@ export const CompletionReportTab = ({ customerId }: { customerId: string }) => {
 
     const data: any = { ...newReport, customer_id: customerId };
     const { error } = await supabase
-      .from("completion_report")
+      .from("completion_report_docs")
       .insert([data]);
 
     if (error) {
@@ -65,7 +65,7 @@ export const CompletionReportTab = ({ customerId }: { customerId: string }) => {
         remark: "",
         status: "pending",
         done_by: "",
-        completion_date: "",
+        date: "",
       });
     }
   };
@@ -73,11 +73,11 @@ export const CompletionReportTab = ({ customerId }: { customerId: string }) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "pending":
-        return "bg-destructive/10 text-destructive";
+        return "bg-orange-100 text-orange-700";
       case "in_progress":
-        return "bg-warning/10 text-warning";
+        return "bg-blue-100 text-blue-700";
       case "completed":
-        return "bg-success/10 text-success";
+        return "bg-green-100 text-green-700";
       default:
         return "";
     }
@@ -127,11 +127,11 @@ export const CompletionReportTab = ({ customerId }: { customerId: string }) => {
             />
           </div>
           <div className="space-y-2">
-            <Label>Completion Date</Label>
+            <Label>Date</Label>
             <Input
               type="date"
-              value={newReport.completion_date}
-              onChange={(e) => setNewReport({ ...newReport, completion_date: e.target.value })}
+              value={newReport.date}
+              onChange={(e) => setNewReport({ ...newReport, date: e.target.value })}
             />
           </div>
           <div className="col-span-2 space-y-2">
@@ -168,7 +168,7 @@ export const CompletionReportTab = ({ customerId }: { customerId: string }) => {
                   </Badge>
                 </TableCell>
                 <TableCell>{report.done_by || "-"}</TableCell>
-                <TableCell>{report.completion_date || "-"}</TableCell>
+                <TableCell>{report.date || "-"}</TableCell>
                 <TableCell>{report.remark || "-"}</TableCell>
               </TableRow>
             ))}

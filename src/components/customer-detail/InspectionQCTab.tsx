@@ -12,13 +12,13 @@ import { toast } from "sonner";
 export const InspectionQCTab = ({ customerId }: { customerId: string }) => {
   const [inspections, setInspections] = useState<any[]>([]);
   const [newInspection, setNewInspection] = useState({
-    document_name: "",
+    document: "",
     submitted: false,
-    submission_date: "",
+    date: "",
     inward_no: "",
     qc_name: "",
     inspection_date: "",
-    inspection_approval: false,
+    inspection_approval: "",
   });
 
   const fetchInspections = async () => {
@@ -34,7 +34,7 @@ export const InspectionQCTab = ({ customerId }: { customerId: string }) => {
   }, [customerId]);
 
   const handleAdd = async () => {
-    if (!newInspection.document_name) {
+    if (!newInspection.document) {
       toast.error("Document name is required");
       return;
     }
@@ -49,13 +49,13 @@ export const InspectionQCTab = ({ customerId }: { customerId: string }) => {
       toast.success("Inspection added");
       fetchInspections();
       setNewInspection({
-        document_name: "",
+        document: "",
         submitted: false,
-        submission_date: "",
+        date: "",
         inward_no: "",
         qc_name: "",
         inspection_date: "",
-        inspection_approval: false,
+        inspection_approval: "",
       });
     }
   };
@@ -68,10 +68,10 @@ export const InspectionQCTab = ({ customerId }: { customerId: string }) => {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-3 gap-4">
           <div className="space-y-2">
-            <Label>Document Name</Label>
+            <Label>Document</Label>
             <Input
-              value={newInspection.document_name}
-              onChange={(e) => setNewInspection({ ...newInspection, document_name: e.target.value })}
+              value={newInspection.document}
+              onChange={(e) => setNewInspection({ ...newInspection, document: e.target.value })}
             />
           </div>
           <div className="space-y-2 flex items-end">
@@ -86,11 +86,11 @@ export const InspectionQCTab = ({ customerId }: { customerId: string }) => {
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Submission Date</Label>
+            <Label>Date</Label>
             <Input
               type="date"
-              value={newInspection.submission_date}
-              onChange={(e) => setNewInspection({ ...newInspection, submission_date: e.target.value })}
+              value={newInspection.date}
+              onChange={(e) => setNewInspection({ ...newInspection, date: e.target.value })}
             />
           </div>
           <div className="space-y-2">
@@ -115,16 +115,12 @@ export const InspectionQCTab = ({ customerId }: { customerId: string }) => {
               onChange={(e) => setNewInspection({ ...newInspection, inspection_date: e.target.value })}
             />
           </div>
-          <div className="space-y-2 flex items-end">
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                checked={newInspection.inspection_approval}
-                onCheckedChange={(checked) =>
-                  setNewInspection({ ...newInspection, inspection_approval: checked as boolean })
-                }
-              />
-              <Label>Inspection Approved</Label>
-            </div>
+          <div className="space-y-2">
+            <Label>Inspection Approval</Label>
+            <Input
+              value={newInspection.inspection_approval}
+              onChange={(e) => setNewInspection({ ...newInspection, inspection_approval: e.target.value })}
+            />
           </div>
         </div>
         <Button onClick={handleAdd}>
@@ -147,13 +143,13 @@ export const InspectionQCTab = ({ customerId }: { customerId: string }) => {
           <TableBody>
             {inspections.map((inspection) => (
               <TableRow key={inspection.id}>
-                <TableCell className="font-medium">{inspection.document_name}</TableCell>
+                <TableCell className="font-medium">{inspection.document}</TableCell>
                 <TableCell>{inspection.submitted ? "Yes" : "No"}</TableCell>
-                <TableCell>{inspection.submission_date || "-"}</TableCell>
+                <TableCell>{inspection.date || "-"}</TableCell>
                 <TableCell>{inspection.inward_no || "-"}</TableCell>
                 <TableCell>{inspection.qc_name || "-"}</TableCell>
                 <TableCell>{inspection.inspection_date || "-"}</TableCell>
-                <TableCell>{inspection.inspection_approval ? "Yes" : "No"}</TableCell>
+                <TableCell>{inspection.inspection_approval || "-"}</TableCell>
               </TableRow>
             ))}
             {inspections.length === 0 && (

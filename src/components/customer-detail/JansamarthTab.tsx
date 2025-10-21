@@ -26,13 +26,13 @@ export const JansamarthTab = ({ customerId }: { customerId: string }) => {
     submitted: false,
     handed_to: "",
     in_hand_to_consumer: false,
-    for_submitting_bank: "",
-    submission_date: "",
+    for_submitting_bank: false,
+    date: "",
   });
 
   const fetchDocuments = async () => {
     const { data } = await supabase
-      .from("jansamarth_documents")
+      .from("jansamarth_docs")
       .select("*")
       .eq("customer_id", customerId);
     setDocuments(data || []);
@@ -49,7 +49,7 @@ export const JansamarthTab = ({ customerId }: { customerId: string }) => {
     }
 
     const { error } = await supabase
-      .from("jansamarth_documents")
+      .from("jansamarth_docs")
       .insert([{ ...newDoc, customer_id: customerId }]);
 
     if (error) {
@@ -62,8 +62,8 @@ export const JansamarthTab = ({ customerId }: { customerId: string }) => {
         submitted: false,
         handed_to: "",
         in_hand_to_consumer: false,
-        for_submitting_bank: "",
-        submission_date: "",
+        for_submitting_bank: false,
+        date: "",
       });
     }
   };
@@ -100,11 +100,11 @@ export const JansamarthTab = ({ customerId }: { customerId: string }) => {
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Submission Date</Label>
+            <Label>Date</Label>
             <Input
               type="date"
-              value={newDoc.submission_date}
-              onChange={(e) => setNewDoc({ ...newDoc, submission_date: e.target.value })}
+              value={newDoc.date}
+              onChange={(e) => setNewDoc({ ...newDoc, date: e.target.value })}
             />
           </div>
           <div className="space-y-2">
@@ -125,12 +125,16 @@ export const JansamarthTab = ({ customerId }: { customerId: string }) => {
               <Label>In Hand to Consumer</Label>
             </div>
           </div>
-          <div className="space-y-2">
-            <Label>For Submitting Bank</Label>
-            <Input
-              value={newDoc.for_submitting_bank}
-              onChange={(e) => setNewDoc({ ...newDoc, for_submitting_bank: e.target.value })}
-            />
+          <div className="space-y-2 flex items-end">
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                checked={newDoc.for_submitting_bank}
+                onCheckedChange={(checked) =>
+                  setNewDoc({ ...newDoc, for_submitting_bank: checked as boolean })
+                }
+              />
+              <Label>For Submitting Bank</Label>
+            </div>
           </div>
         </div>
         <Button onClick={handleAdd}>
@@ -154,10 +158,10 @@ export const JansamarthTab = ({ customerId }: { customerId: string }) => {
               <TableRow key={doc.id}>
                 <TableCell className="font-medium">{doc.document_name}</TableCell>
                 <TableCell>{doc.submitted ? "Yes" : "No"}</TableCell>
-                <TableCell>{doc.submission_date || "-"}</TableCell>
+                <TableCell>{doc.date || "-"}</TableCell>
                 <TableCell>{doc.handed_to || "-"}</TableCell>
                 <TableCell>{doc.in_hand_to_consumer ? "Yes" : "No"}</TableCell>
-                <TableCell>{doc.for_submitting_bank || "-"}</TableCell>
+                <TableCell>{doc.for_submitting_bank ? "Yes" : "No"}</TableCell>
               </TableRow>
             ))}
             {documents.length === 0 && (

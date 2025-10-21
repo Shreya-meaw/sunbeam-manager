@@ -12,7 +12,7 @@ export const CommissioningTab = ({ customerId }: { customerId: string }) => {
   const [commissioning, setCommissioning] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    commissioning_report: "",
+    report_text: "",
     subsidy_received_date: "",
   });
 
@@ -21,12 +21,12 @@ export const CommissioningTab = ({ customerId }: { customerId: string }) => {
       .from("commissioning")
       .select("*")
       .eq("customer_id", customerId)
-      .single();
+      .maybeSingle();
     
     if (data) {
       setCommissioning(data);
       setFormData({
-        commissioning_report: data.commissioning_report || "",
+        report_text: data.report_text || "",
         subsidy_received_date: data.subsidy_received_date || "",
       });
     }
@@ -74,8 +74,8 @@ export const CommissioningTab = ({ customerId }: { customerId: string }) => {
           <div className="space-y-2">
             <Label>Commissioning Report</Label>
             <Textarea
-              value={formData.commissioning_report}
-              onChange={(e) => setFormData({ ...formData, commissioning_report: e.target.value })}
+              value={formData.report_text}
+              onChange={(e) => setFormData({ ...formData, report_text: e.target.value })}
               rows={5}
               placeholder="Enter commissioning report details..."
             />

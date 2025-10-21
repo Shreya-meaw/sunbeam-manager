@@ -23,7 +23,7 @@ export const RTSDocumentsTab = ({ customerId }: { customerId: string }) => {
     document_stage: "",
     remark: "",
     uploaded: false,
-    upload_date: "",
+    date: "",
   });
 
   const fetchDocuments = async () => {
@@ -57,7 +57,7 @@ export const RTSDocumentsTab = ({ customerId }: { customerId: string }) => {
         document_stage: "",
         remark: "",
         uploaded: false,
-        upload_date: "",
+        date: "",
       });
     }
   };
@@ -94,11 +94,11 @@ export const RTSDocumentsTab = ({ customerId }: { customerId: string }) => {
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Upload Date</Label>
+            <Label>Date</Label>
             <Input
               type="date"
-              value={newDoc.upload_date}
-              onChange={(e) => setNewDoc({ ...newDoc, upload_date: e.target.value })}
+              value={newDoc.date}
+              onChange={(e) => setNewDoc({ ...newDoc, date: e.target.value })}
             />
           </div>
           <div className="col-span-3 space-y-2">
@@ -129,7 +129,7 @@ export const RTSDocumentsTab = ({ customerId }: { customerId: string }) => {
               <TableRow key={doc.id}>
                 <TableCell className="font-medium">{doc.document_stage}</TableCell>
                 <TableCell>{doc.uploaded ? "Yes" : "No"}</TableCell>
-                <TableCell>{doc.upload_date || "-"}</TableCell>
+                <TableCell>{doc.date || "-"}</TableCell>
                 <TableCell>{doc.remark || "-"}</TableCell>
               </TableRow>
             ))}

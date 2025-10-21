@@ -11,7 +11,7 @@ export const MeterFittingTab = ({ customerId }: { customerId: string }) => {
   const [meterFitting, setMeterFitting] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    fitting_date: "",
+    date: "",
     generation_meter_no: "",
     adani_meter_no: "",
     system_start_date: "",
@@ -22,12 +22,12 @@ export const MeterFittingTab = ({ customerId }: { customerId: string }) => {
       .from("meter_fitting")
       .select("*")
       .eq("customer_id", customerId)
-      .single();
+      .maybeSingle();
     
     if (data) {
       setMeterFitting(data);
       setFormData({
-        fitting_date: data.fitting_date || "",
+        date: data.date || "",
         generation_meter_no: data.generation_meter_no || "",
         adani_meter_no: data.adani_meter_no || "",
         system_start_date: data.system_start_date || "",
@@ -75,11 +75,11 @@ export const MeterFittingTab = ({ customerId }: { customerId: string }) => {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label>Fitting Date</Label>
+            <Label>Date</Label>
             <Input
               type="date"
-              value={formData.fitting_date}
-              onChange={(e) => setFormData({ ...formData, fitting_date: e.target.value })}
+              value={formData.date}
+              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
             />
           </div>
           <div className="space-y-2">

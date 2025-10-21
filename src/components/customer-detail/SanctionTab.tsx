@@ -13,22 +13,22 @@ export const SanctionTab = ({ customerId }: { customerId: string }) => {
   const [formData, setFormData] = useState({
     sanction_number: "",
     kw: "",
-    sanction_date: "",
+    date: "",
   });
 
   const fetchSanction = async () => {
     const { data } = await supabase
-      .from("sanction")
+      .from("sanction_details")
       .select("*")
       .eq("customer_id", customerId)
-      .single();
+      .maybeSingle();
     
     if (data) {
       setSanction(data);
       setFormData({
         sanction_number: data.sanction_number || "",
         kw: data.kw?.toString() || "",
-        sanction_date: data.sanction_date || "",
+        date: data.date || "",
       });
     }
   };
@@ -48,12 +48,12 @@ export const SanctionTab = ({ customerId }: { customerId: string }) => {
     let error;
     if (sanction) {
       ({ error } = await supabase
-        .from("sanction")
+        .from("sanction_details")
         .update(data)
         .eq("id", sanction.id));
     } else {
       ({ error } = await supabase
-        .from("sanction")
+        .from("sanction_details")
         .insert([data]));
     }
 
@@ -90,11 +90,11 @@ export const SanctionTab = ({ customerId }: { customerId: string }) => {
             />
           </div>
           <div className="space-y-2">
-            <Label>Sanction Date</Label>
+            <Label>Date</Label>
             <Input
               type="date"
-              value={formData.sanction_date}
-              onChange={(e) => setFormData({ ...formData, sanction_date: e.target.value })}
+              value={formData.date}
+              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
             />
           </div>
         </div>
