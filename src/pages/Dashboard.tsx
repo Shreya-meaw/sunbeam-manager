@@ -1,58 +1,14 @@
-import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, FileText, Clock, CheckCircle, TrendingUp } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 
 const Dashboard = () => {
-  const [stats, setStats] = useState({
-    totalCustomers: 0,
-    pendingDocs: 0,
-    pendingQC: 0,
-    commissionedToday: 0,
-  });
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      const { data: customers } = await supabase.from("customers").select("*");
-
-      const { data: documents } = await supabase
-        .from("documents")
-        .select("upload_status");
-
-      const { data: inspections } = await supabase
-        .from("inspection_qc")
-        .select("inspection_approval");
-
-      const { data: meterFitting } = await supabase
-        .from("meter_fitting")
-        .select("system_start_date");
-
-      const total = customers?.length || 0;
-
-      const pendingDocs = documents?.filter(d =>
-        d.upload_status === "pending" || !d.upload_status
-      ).length || 0;
-
-      const pendingQC = inspections?.filter(i =>
-        !i.inspection_approval
-      ).length || 0;
-
-      const today = new Date().toISOString().split('T')[0];
-      const commissionedToday = meterFitting?.filter(m =>
-        m.system_start_date === today
-      ).length || 0;
-
-      setStats({
-        totalCustomers: total,
-        pendingDocs,
-        pendingQC,
-        commissionedToday,
-      });
-    };
-
-    fetchStats();
-  }, []);
+  const stats = {
+    totalCustomers: 12,
+    pendingDocs: 5,
+    pendingQC: 3,
+    commissionedToday: 2,
+  };
 
   const statCards = [
     {

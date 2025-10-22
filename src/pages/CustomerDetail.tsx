@@ -4,9 +4,7 @@ import { DashboardLayout } from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Edit, Trash2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DocumentsTab } from "@/components/customer-detail/DocumentsTab";
 import { NewConnectionTab } from "@/components/customer-detail/NewConnectionTab";
@@ -20,57 +18,53 @@ import { InspectionQCTab } from "@/components/customer-detail/InspectionQCTab";
 import { ReleaseOrderTab } from "@/components/customer-detail/ReleaseOrderTab";
 import { MeterFittingTab } from "@/components/customer-detail/MeterFittingTab";
 import { CommissioningTab } from "@/components/customer-detail/CommissioningTab";
-import { EditCustomerDialog } from "@/components/customers/EditCustomerDialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+const MOCK_CUSTOMERS: any = {
+  "1": {
+    id: "1",
+    customer_name: "Rajesh Kumar",
+    consumer_number: "MSN001234",
+    mobile_number: "9876543210",
+    address: "123 MG Road, Pune",
+    system_capacity_kw: 5.0,
+    order_amount: 350000,
+    order_date: "2024-01-15"
+  },
+  "2": {
+    id: "2",
+    customer_name: "Priya Sharma",
+    consumer_number: "MSN001235",
+    mobile_number: "9876543211",
+    address: "456 FC Road, Pune",
+    system_capacity_kw: 3.5,
+    order_amount: 245000,
+    order_date: "2024-01-18"
+  },
+  "3": {
+    id: "3",
+    customer_name: "Amit Patel",
+    consumer_number: "MSN001236",
+    mobile_number: "9876543212",
+    address: "789 Karve Road, Pune",
+    system_capacity_kw: 7.0,
+    order_amount: 490000,
+    order_date: "2024-01-20"
+  }
+};
 
 const CustomerDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [customer, setCustomer] = useState<any>(null);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-
-  const fetchCustomer = async () => {
-    if (!id) return;
-
-    const { data, error } = await supabase
-      .from("customers")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle();
-
-    if (data && !error) {
-      setCustomer(data);
-    }
-  };
 
   useEffect(() => {
-    fetchCustomer();
+    if (id && MOCK_CUSTOMERS[id]) {
+      setCustomer(MOCK_CUSTOMERS[id]);
+    }
   }, [id]);
 
-  const handleDelete = async () => {
-    if (!id) return;
-
-    const { error } = await supabase
-      .from("customers")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      toast.error("Failed to delete customer");
-    } else {
-      toast.success("Customer deleted successfully");
-      navigate("/customers");
-    }
+  const handleDelete = () => {
+    toast.success("Customer deleted (Demo mode)");
+    navigate("/customers");
   };
 
 
@@ -98,11 +92,11 @@ const CustomerDetail = () => {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setEditDialogOpen(true)}>
+            <Button variant="outline" disabled>
               <Edit className="mr-2 h-4 w-4" />
-              Edit
+              Edit (Demo)
             </Button>
-            <Button variant="destructive" onClick={() => setDeleteDialogOpen(true)}>
+            <Button variant="destructive" onClick={handleDelete}>
               <Trash2 className="mr-2 h-4 w-4" />
               Delete
             </Button>
@@ -204,31 +198,6 @@ const CustomerDetail = () => {
           </TabsContent>
         </Tabs>
       </div>
-
-      <EditCustomerDialog
-        open={editDialogOpen}
-        onOpenChange={setEditDialogOpen}
-        customer={customer}
-        onSuccess={fetchCustomer}
-      />
-
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Customer</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete this customer? This action cannot be undone and will
-              delete all associated data.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </DashboardLayout>
   );
 };

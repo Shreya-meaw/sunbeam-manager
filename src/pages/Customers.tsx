@@ -1,13 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Plus, Search, Eye } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
-import { AddCustomerDialog } from "@/components/customers/AddCustomerDialog";
 
 interface Customer {
   id: string;
@@ -20,26 +17,43 @@ interface Customer {
   order_date: string;
 }
 
+const MOCK_CUSTOMERS: Customer[] = [
+  {
+    id: "1",
+    customer_name: "Rajesh Kumar",
+    consumer_number: "MSN001234",
+    mobile_number: "9876543210",
+    address: "123 MG Road, Pune",
+    system_capacity: 5.0,
+    order_amount: 350000,
+    order_date: "2024-01-15"
+  },
+  {
+    id: "2",
+    customer_name: "Priya Sharma",
+    consumer_number: "MSN001235",
+    mobile_number: "9876543211",
+    address: "456 FC Road, Pune",
+    system_capacity: 3.5,
+    order_amount: 245000,
+    order_date: "2024-01-18"
+  },
+  {
+    id: "3",
+    customer_name: "Amit Patel",
+    consumer_number: "MSN001236",
+    mobile_number: "9876543212",
+    address: "789 Karve Road, Pune",
+    system_capacity: 7.0,
+    order_amount: 490000,
+    order_date: "2024-01-20"
+  }
+];
+
 const Customers = () => {
-  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [customers] = useState<Customer[]>(MOCK_CUSTOMERS);
   const [searchQuery, setSearchQuery] = useState("");
-  const [dialogOpen, setDialogOpen] = useState(false);
   const navigate = useNavigate();
-
-  const fetchCustomers = async () => {
-    const { data, error } = await supabase
-      .from("customers")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (data && !error) {
-      setCustomers(data);
-    }
-  };
-
-  useEffect(() => {
-    fetchCustomers();
-  }, []);
 
   const filteredCustomers = customers.filter((customer) =>
     customer.customer_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -55,9 +69,9 @@ const Customers = () => {
             <h1 className="text-3xl font-bold tracking-tight">Customers</h1>
             <p className="text-muted-foreground">Manage your solar project customers</p>
           </div>
-          <Button onClick={() => setDialogOpen(true)}>
+          <Button disabled>
             <Plus className="mr-2 h-4 w-4" />
-            Add Customer
+            Add Customer (Demo)
           </Button>
         </div>
 
@@ -106,12 +120,6 @@ const Customers = () => {
           )}
         </div>
       </div>
-
-      <AddCustomerDialog 
-        open={dialogOpen} 
-        onOpenChange={setDialogOpen}
-        onSuccess={fetchCustomers}
-      />
     </DashboardLayout>
   );
 };
