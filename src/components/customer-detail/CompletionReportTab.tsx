@@ -34,7 +34,7 @@ export const CompletionReportTab = ({ customerId }: { customerId: string }) => {
 
   const fetchReports = async () => {
     const { data } = await supabase
-      .from("completion_report_docs")
+      .from("completion_report")
       .select("*")
       .eq("customer_id", customerId);
     setReports(data || []);
@@ -50,9 +50,16 @@ export const CompletionReportTab = ({ customerId }: { customerId: string }) => {
       return;
     }
 
-    const data: any = { ...newReport, customer_id: customerId };
+    const data: any = { 
+      document_name: newReport.document_name,
+      remark: newReport.remark,
+      status: newReport.status,
+      done_by: newReport.done_by,
+      completion_date: newReport.date,
+      customer_id: customerId 
+    };
     const { error } = await supabase
-      .from("completion_report_docs")
+      .from("completion_report")
       .insert([data]);
 
     if (error) {

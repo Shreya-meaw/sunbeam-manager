@@ -51,10 +51,10 @@ export const AddCustomerDialog = ({ open, onOpenChange, onSuccess }: AddCustomer
         consumer_number: formData.consumer_number || null,
         mobile_number: formData.mobile_number,
         address: formData.address || null,
-        system_capacity_kw: formData.system_capacity ? parseFloat(formData.system_capacity) : null,
+        system_capacity: formData.system_capacity ? parseFloat(formData.system_capacity) : null,
         order_amount: formData.order_amount ? parseFloat(formData.order_amount) : null,
         order_date: formData.order_date || null,
-        user_id: user.id,
+        created_by: user.id,
       };
 
       customerSchema.parse(data);

@@ -27,7 +27,7 @@ export const MeterFittingTab = ({ customerId }: { customerId: string }) => {
     if (data) {
       setMeterFitting(data);
       setFormData({
-        date: data.date || "",
+        date: data.fitting_date || "",
         generation_meter_no: data.generation_meter_no || "",
         adani_meter_no: data.adani_meter_no || "",
         system_start_date: data.system_start_date || "",
@@ -42,7 +42,10 @@ export const MeterFittingTab = ({ customerId }: { customerId: string }) => {
   const handleSave = async () => {
     setIsLoading(true);
     const data = {
-      ...formData,
+      fitting_date: formData.date,
+      generation_meter_no: formData.generation_meter_no,
+      adani_meter_no: formData.adani_meter_no,
+      system_start_date: formData.system_start_date,
       customer_id: customerId,
     };
 

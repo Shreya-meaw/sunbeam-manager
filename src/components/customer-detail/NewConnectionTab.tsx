@@ -24,7 +24,7 @@ export const NewConnectionTab = ({ customerId }: { customerId: string }) => {
 
   const fetchRecords = async () => {
     const { data } = await supabase
-      .from("new_connection_docs")
+      .from("new_connection")
       .select("*")
       .eq("customer_id", customerId);
     setRecords(data || []);
@@ -40,9 +40,20 @@ export const NewConnectionTab = ({ customerId }: { customerId: string }) => {
       return;
     }
 
+    const data = {
+      document_name: newRecord.document_name,
+      submitted: newRecord.submitted,
+      upload_date: newRecord.upload_date,
+      notes: newRecord.notes,
+      done_by: newRecord.done_by,
+      handed_to: newRecord.handed_to,
+      date_handed: newRecord.date,
+      customer_id: customerId,
+    };
+
     const { error } = await supabase
-      .from("new_connection_docs")
-      .insert([{ ...newRecord, customer_id: customerId }]);
+      .from("new_connection")
+      .insert([data]);
 
     if (error) {
       toast.error("Failed to add record");

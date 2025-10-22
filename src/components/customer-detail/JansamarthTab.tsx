@@ -32,7 +32,7 @@ export const JansamarthTab = ({ customerId }: { customerId: string }) => {
 
   const fetchDocuments = async () => {
     const { data } = await supabase
-      .from("jansamarth_docs")
+      .from("jansamarth_documents")
       .select("*")
       .eq("customer_id", customerId);
     setDocuments(data || []);
@@ -48,9 +48,19 @@ export const JansamarthTab = ({ customerId }: { customerId: string }) => {
       return;
     }
 
+    const data = {
+      document_name: newDoc.document_name,
+      submitted: newDoc.submitted,
+      handed_to: newDoc.handed_to,
+      in_hand_to_consumer: newDoc.in_hand_to_consumer,
+      for_submitting_bank: newDoc.for_submitting_bank ? "Yes" : "No",
+      submission_date: newDoc.date,
+      customer_id: customerId,
+    };
+
     const { error } = await supabase
-      .from("jansamarth_docs")
-      .insert([{ ...newDoc, customer_id: customerId }]);
+      .from("jansamarth_documents")
+      .insert([data]);
 
     if (error) {
       toast.error("Failed to add document");

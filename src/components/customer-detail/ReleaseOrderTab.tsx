@@ -25,8 +25,8 @@ export const ReleaseOrderTab = ({ customerId }: { customerId: string }) => {
     if (data) {
       setReleaseOrder(data);
       setFormData({
-        date: data.date || "",
-        number: data.number || "",
+        date: data.release_date || "",
+        number: data.release_number || "",
       });
     }
   };
@@ -38,7 +38,8 @@ export const ReleaseOrderTab = ({ customerId }: { customerId: string }) => {
   const handleSave = async () => {
     setIsLoading(true);
     const data = {
-      ...formData,
+      release_date: formData.date,
+      release_number: formData.number,
       customer_id: customerId,
     };
 

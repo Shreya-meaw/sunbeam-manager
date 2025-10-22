@@ -35,7 +35,7 @@ const Dashboard = () => {
       ).length || 0;
 
       const pendingQC = inspections?.filter(i =>
-        !i.inspection_approval || i.inspection_approval === "pending"
+        !i.inspection_approval
       ).length || 0;
 
       const today = new Date().toISOString().split('T')[0];

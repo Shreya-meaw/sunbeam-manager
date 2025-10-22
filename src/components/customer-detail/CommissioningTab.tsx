@@ -32,7 +32,7 @@ export const CommissioningTab = ({ customerId }: { customerId: string }) => {
     if (commData) {
       setCommissioning(commData);
       setCommissioningData({
-        report_text: commData.report_text || "",
+        report_text: commData.commissioning_report || "",
         subsidy_received_date: commData.subsidy_received_date || "",
       });
     }
@@ -61,7 +61,8 @@ export const CommissioningTab = ({ customerId }: { customerId: string }) => {
     setIsLoading(true);
 
     const commData = {
-      ...commissioningData,
+      commissioning_report: commissioningData.report_text,
+      subsidy_received_date: commissioningData.subsidy_received_date,
       customer_id: customerId,
     };
 

@@ -39,9 +39,20 @@ export const InspectionQCTab = ({ customerId }: { customerId: string }) => {
       return;
     }
 
+    const data = {
+      document_name: newInspection.document,
+      submitted: newInspection.submitted,
+      submission_date: newInspection.date,
+      inward_no: newInspection.inward_no,
+      qc_name: newInspection.qc_name,
+      inspection_date: newInspection.inspection_date,
+      inspection_approval: newInspection.inspection_approval === "yes",
+      customer_id: customerId,
+    };
+
     const { error } = await supabase
       .from("inspection_qc")
-      .insert([{ ...newInspection, customer_id: customerId }]);
+      .insert([data]);
 
     if (error) {
       toast.error("Failed to add inspection");

@@ -31,7 +31,7 @@ export const ChecklistTab = ({ customerId }: { customerId: string }) => {
 
   const fetchTasks = async () => {
     const { data } = await supabase
-      .from("checklist_items")
+      .from("solar_checklist")
       .select("*")
       .eq("customer_id", customerId);
     setTasks(data || []);
@@ -50,7 +50,7 @@ export const ChecklistTab = ({ customerId }: { customerId: string }) => {
     const data: any = { ...newTask, customer_id: customerId };
 
     const { error } = await supabase
-      .from("checklist_items")
+      .from("solar_checklist")
       .insert([data]);
 
     if (error) {

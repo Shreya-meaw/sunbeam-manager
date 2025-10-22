@@ -18,7 +18,7 @@ export const SanctionTab = ({ customerId }: { customerId: string }) => {
 
   const fetchSanction = async () => {
     const { data } = await supabase
-      .from("sanction_details")
+      .from("sanction")
       .select("*")
       .eq("customer_id", customerId)
       .maybeSingle();
@@ -28,7 +28,7 @@ export const SanctionTab = ({ customerId }: { customerId: string }) => {
       setFormData({
         sanction_number: data.sanction_number || "",
         kw: data.kw?.toString() || "",
-        date: data.date || "",
+        date: data.sanction_date || "",
       });
     }
   };
@@ -40,20 +40,21 @@ export const SanctionTab = ({ customerId }: { customerId: string }) => {
   const handleSave = async () => {
     setIsLoading(true);
     const data: any = {
-      ...formData,
+      sanction_number: formData.sanction_number,
       kw: formData.kw ? parseFloat(formData.kw) : null,
+      sanction_date: formData.date,
       customer_id: customerId,
     };
 
     let error;
     if (sanction) {
       ({ error } = await supabase
-        .from("sanction_details")
+        .from("sanction")
         .update(data)
         .eq("id", sanction.id));
     } else {
       ({ error } = await supabase
-        .from("sanction_details")
+        .from("sanction")
         .insert([data]));
     }
 

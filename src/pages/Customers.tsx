@@ -15,7 +15,7 @@ interface Customer {
   consumer_number: string;
   mobile_number: string;
   address: string;
-  system_capacity_kw: number;
+  system_capacity: number;
   order_amount: number;
   order_date: string;
 }
@@ -82,7 +82,7 @@ const Customers = () => {
                   <div className="flex items-center gap-4 text-sm text-muted-foreground">
                     <span>Consumer: {customer.consumer_number || "N/A"}</span>
                     <span>Mobile: {customer.mobile_number}</span>
-                    <span>Capacity: {customer.system_capacity_kw} kW</span>
+                    <span>Capacity: {customer.system_capacity} kW</span>
                   </div>
                 </div>
                 <Button

@@ -34,7 +34,7 @@ export const EditCustomerDialog = ({ open, onOpenChange, customer, onSuccess }: 
         consumer_number: customer.consumer_number || "",
         mobile_number: customer.mobile_number || "",
         address: customer.address || "",
-        system_capacity: customer.system_capacity_kw?.toString() || "",
+        system_capacity: customer.system_capacity?.toString() || "",
         order_amount: customer.order_amount?.toString() || "",
         order_date: customer.order_date || "",
       });
@@ -51,7 +51,7 @@ export const EditCustomerDialog = ({ open, onOpenChange, customer, onSuccess }: 
         consumer_number: formData.consumer_number || null,
         mobile_number: formData.mobile_number,
         address: formData.address || null,
-        system_capacity_kw: formData.system_capacity ? parseFloat(formData.system_capacity) : null,
+        system_capacity: formData.system_capacity ? parseFloat(formData.system_capacity) : null,
         order_amount: formData.order_amount ? parseFloat(formData.order_amount) : null,
         order_date: formData.order_date || null,
       };
