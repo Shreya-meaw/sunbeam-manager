@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, forwardRef } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { MoreVertical, MessageCircle, HelpCircle, X, Phone, Mail, User, Send } from "lucide-react";
 
-const FloatingButtons = () => {
+const FloatingButtons = forwardRef<HTMLDivElement>((_props, ref) => {
   const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -26,7 +26,7 @@ const FloatingButtons = () => {
   };
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2">
+    <div ref={ref} className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2">
       {/* Chat box */}
       {chatOpen && (
         <div className="bg-card border border-border rounded-xl shadow-lg w-80 mb-2 flex flex-col overflow-hidden" style={{ height: "400px" }}>
@@ -111,6 +111,8 @@ const FloatingButtons = () => {
       </button>
     </div>
   );
-};
+});
+
+FloatingButtons.displayName = "FloatingButtons";
 
 export default FloatingButtons;
