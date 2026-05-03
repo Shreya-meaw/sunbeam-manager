@@ -1,0 +1,327 @@
+/* =============================================================================
+ * OSINT — REPORT RENDERER (presentational)
+ * -----------------------------------------------------------------------------
+ * Stateless component that takes an OsintReport and shows:
+ *   • Header card with animated risk meter and export bar
+ *   • Smart insights panel (frontend-derived bullets)
+ *   • Findings grouped into user-friendly category buckets, each finding
+ *     expandable to reveal raw severity / source / timestamp
+ *   • Timeline (breach + scan + evidence dates)
+ *   • Sources list
+ *   • Evidence list with SHA-256 hashes (legally usable)
+ *
+ * Pure UI — no fetching. Optional `entryId` enables the Pin button when this
+ * report is already saved in history.
+ * =========================================================================== */
+
+import { useMemo, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  ShieldCheck, ShieldAlert, ShieldX, ExternalLink, FileLock2,
+  ChevronDown, ChevronRight, Globe, UserCircle2, ImageIcon,
+  DatabaseZap, Eye, Tag, Sparkles, Lightbulb, ListChecks,
+} from "lucide-react";
+import type { OsintReport, OsintFinding } from "@/features/osint/_shared/types";
+import OsintRiskMeter from "./OsintRiskMeter";
+import OsintInsightsPanel from "./OsintInsightsPanel";
+import OsintTimeline from "./OsintTimeline";
+import OsintExportBar from "./OsintExportBar";
+import { generateInsights } from "../_shared/insights";
+
+const LEVEL_META = {
+  low:    { label: "Low risk",    Icon: ShieldCheck, tone: "text-[hsl(var(--risk-low))]" },
+  medium: { label: "Medium risk", Icon: ShieldAlert, tone: "text-[hsl(var(--risk-medium))]" },
+  high:   { label: "High risk",   Icon: ShieldX,     tone: "text-[hsl(var(--risk-high))]" },
+} as const;
+
+/* ---------------------------------------------------------------------------
+ * CATEGORY → USER-FRIENDLY GROUP
+ * The raw `OsintFinding["category"]` is technical. Group them into the four
+ * buckets the user actually thinks about: Accounts, Breaches, Images,
+ * Websites — plus a generic "Other" bucket for anything that doesn't fit.
+ * ------------------------------------------------------------------------- */
+
+type DisplayGroup = "accounts" | "breaches" | "images" | "websites" | "other";
+
+const GROUP_OF: Record<OsintFinding["category"], DisplayGroup> = {
+  footprint: "accounts",
+  impersonation: "accounts",
+  breach: "breaches",
+  metadata: "images",
+  misuse: "images",
+  malicious: "websites",
+  reputation: "other",
+};
+
+const GROUP_META: Record<
+  DisplayGroup,
+  { label: string; Icon: typeof Globe; tone: string }
+> = {
+  accounts: { label: "Accounts", Icon: UserCircle2, tone: "text-primary" },
+  breaches: { label: "Breaches", Icon: DatabaseZap, tone: "text-[hsl(var(--risk-high))]" },
+  images:   { label: "Images",   Icon: ImageIcon,   tone: "text-accent-foreground" },
+  websites: { label: "Websites", Icon: Globe,       tone: "text-[hsl(var(--risk-medium))]" },
+  other:    { label: "Other",    Icon: Tag,         tone: "text-muted-foreground" },
+};
+
+/* ---------------------------------------------------------------------------
+ * EXPANDABLE FINDING ROW
+ * Click to reveal raw severity number, source URL, and capture timestamp.
+ * ------------------------------------------------------------------------- */
+const FindingRow = ({ finding, capturedAt }: { finding: OsintFinding; capturedAt: string }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <li className="rounded-lg border border-border bg-card/50 overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-full text-left p-3 hover:bg-muted/40 transition-colors"
+        aria-expanded={open}
+      >
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div className="min-w-0 flex items-start gap-2">
+            {open ? (
+              <ChevronDown className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+            ) : (
+              <ChevronRight className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+            )}
+            <div className="min-w-0">
+              <p className="text-sm font-medium">{finding.title}</p>
+              {finding.detail && (
+                <p className="text-xs text-muted-foreground mt-0.5">{finding.detail}</p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-xs text-muted-foreground">Severity</span>
+            <div className="w-20"><Progress value={finding.severity} className="h-1.5" /></div>
+          </div>
+        </div>
+      </button>
+      {open && (
+        <div className="border-t border-border bg-muted/20 px-3 py-3 text-xs space-y-1.5 animate-fade-in">
+          <p>
+            <span className="text-muted-foreground">Severity score:</span>{" "}
+            <span className="font-mono">{finding.severity}/100</span>
+          </p>
+          <p>
+            <span className="text-muted-foreground">Category:</span>{" "}
+            <span className="capitalize">{finding.category}</span>
+          </p>
+          <p>
+            <span className="text-muted-foreground">Captured:</span>{" "}
+            {new Date(capturedAt).toLocaleString()}
+          </p>
+          {finding.source && (
+            <p className="break-all">
+              <span className="text-muted-foreground">Source:</span>{" "}
+              <a
+                href={finding.source}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline inline-flex items-center gap-1"
+              >
+                {finding.source} <ExternalLink className="h-3 w-3 shrink-0" />
+              </a>
+            </p>
+          )}
+        </div>
+      )}
+    </li>
+  );
+};
+
+interface OsintReportViewProps {
+  report: OsintReport;
+  /** Optional history entry id — enables the Pin button when present. */
+  entryId?: string;
+}
+
+const OsintReportView = ({ report, entryId }: OsintReportViewProps) => {
+  const meta = LEVEL_META[report.level];
+
+  // Group findings by user-friendly bucket (Accounts / Breaches / Images / etc.).
+  const groups = useMemo(() => {
+    const out: Partial<Record<DisplayGroup, OsintFinding[]>> = {};
+    report.findings.forEach((f) => {
+      const g = GROUP_OF[f.category];
+      (out[g] ??= []).push(f);
+    });
+    return out;
+  }, [report.findings]);
+
+  // Insights derived strictly from existing report data.
+  const insights = useMemo(() => generateInsights(report), [report]);
+
+  return (
+    <div className="space-y-6 animate-soft-rise">
+      {/* ============ Header card: risk meter + export bar ============ */}
+      <Card className="p-5 sm:p-6 surface-elevated">
+        <div className="flex items-start gap-4">
+          <meta.Icon className={`h-10 w-10 shrink-0 ${meta.tone}`} aria-hidden />
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className={`text-lg sm:text-xl font-semibold ${meta.tone}`}>
+                {meta.label}
+              </h2>
+              <Badge variant="secondary" className="font-mono">{report.score}/100</Badge>
+              <Badge variant="outline" className="capitalize">{report.inputType}</Badge>
+              {insights.length > 0 && (
+                <Badge variant="outline" className="gap-1">
+                  <Sparkles className="h-3 w-3" />
+                  {insights.length} insight{insights.length === 1 ? "" : "s"}
+                </Badge>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground leading-relaxed">{report.explanation}</p>
+            <OsintRiskMeter score={report.score} level={report.level} />
+            <p className="text-xs text-muted-foreground break-all">
+              <span className="font-medium text-foreground">Input:</span> {report.input}
+            </p>
+            <div className="pt-1">
+              <OsintExportBar report={report} entryId={entryId} />
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* ============ Step-based result tabs ============
+       * Avoids overwhelming the user — surface Risk first, then Insights,
+       * then detailed Findings, and finally Evidence/Sources for proof. */}
+      <Tabs defaultValue="insights" className="w-full">
+        <TabsList className="grid w-full grid-cols-4 h-auto">
+          <TabsTrigger value="insights" className="gap-1.5 text-xs sm:text-sm">
+            <Lightbulb className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Insights</span>
+          </TabsTrigger>
+          <TabsTrigger value="findings" className="gap-1.5 text-xs sm:text-sm">
+            <ListChecks className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Findings</span>
+            <Badge variant="secondary" className="ml-1 text-[10px] px-1.5">
+              {report.findings.length}
+            </Badge>
+          </TabsTrigger>
+          <TabsTrigger value="timeline" className="gap-1.5 text-xs sm:text-sm">
+            <Eye className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Timeline</span>
+          </TabsTrigger>
+          <TabsTrigger value="evidence" className="gap-1.5 text-xs sm:text-sm">
+            <FileLock2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Evidence</span>
+          </TabsTrigger>
+        </TabsList>
+
+        {/* ---- Insights ---- */}
+        <TabsContent value="insights" className="mt-4">
+          {insights.length > 0 ? (
+            <OsintInsightsPanel insights={insights} />
+          ) : (
+            <Card className="p-6 surface-card text-center text-sm text-muted-foreground">
+              No additional insights — the risk summary above covers everything.
+            </Card>
+          )}
+        </TabsContent>
+
+        {/* ---- Findings (grouped) ---- */}
+        <TabsContent value="findings" className="mt-4">
+          <Card className="p-5 sm:p-6 surface-card">
+            <h3 className="text-base font-semibold mb-3">Findings</h3>
+            {report.findings.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center">
+                <Eye className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">No risk indicators detected.</p>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {(Object.keys(groups) as DisplayGroup[]).map((g) => {
+                  const items = groups[g] ?? [];
+                  const groupMeta = GROUP_META[g];
+                  return (
+                    <div key={g}>
+                      <div className="flex items-center gap-2 mb-2">
+                        <groupMeta.Icon className={`h-4 w-4 ${groupMeta.tone}`} />
+                        <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                          {groupMeta.label}
+                        </p>
+                        <Badge variant="outline" className="text-[10px]">{items.length}</Badge>
+                      </div>
+                      <ul className="space-y-2">
+                        {items.map((f) => (
+                          <FindingRow key={f.id} finding={f} capturedAt={report.generatedAt} />
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+        </TabsContent>
+
+        {/* ---- Timeline ---- */}
+        <TabsContent value="timeline" className="mt-4">
+          <OsintTimeline report={report} />
+        </TabsContent>
+
+        {/* ---- Evidence + sources ---- */}
+        <TabsContent value="evidence" className="mt-4 space-y-6">
+          {report.sources.length > 0 && (
+            <Card className="p-5 sm:p-6 surface-card">
+              <h3 className="text-base font-semibold mb-3">Sources ({report.sources.length})</h3>
+              <ul className="space-y-1.5">
+                {report.sources.map((s) => (
+                  <li key={s}>
+                    <a
+                      href={s}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-sm text-primary hover:underline break-all"
+                    >
+                      {s} <ExternalLink className="h-3 w-3 shrink-0" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          <Card className="p-5 sm:p-6 surface-card">
+            <div className="flex items-center gap-2 mb-1">
+              <FileLock2 className="h-4 w-4 text-primary" />
+              <h3 className="text-base font-semibold">Evidence (SHA-256 sealed)</h3>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3">
+              Each record includes a SHA-256 hash of the captured payload. Re-hash the payload at any time to verify integrity for legal use.
+            </p>
+            <ul className="space-y-3">
+              {report.evidence.map((e, i) => (
+                <li key={`${e.sha256}-${i}`} className="rounded-lg border border-border bg-card/50 p-3">
+                  <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                    <p className="text-sm font-medium">{e.label}</p>
+                    <p className="text-[11px] text-muted-foreground font-mono">
+                      {new Date(e.timestamp).toLocaleString()}
+                    </p>
+                  </div>
+                  <p className="mt-1 text-[11px] font-mono break-all text-muted-foreground">
+                    sha256: {e.sha256}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <Separator className="my-4" />
+            <p className="text-[11px] text-muted-foreground">
+              Engine: <span className="font-mono">{report.engineVersion}</span> · Generated{" "}
+              {new Date(report.generatedAt).toLocaleString()}
+            </p>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default OsintReportView;

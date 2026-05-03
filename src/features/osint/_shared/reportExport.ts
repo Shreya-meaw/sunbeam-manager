@@ -1,0 +1,178 @@
+/* =============================================================================
+ * OSINT — REPORT EXPORT UTILITIES (frontend-only)
+ * -----------------------------------------------------------------------------
+ * • exportReportAsJson — downloads the raw OsintReport as a .json file.
+ * • exportReportAsPdf  — opens a clean printable view in a new window and
+ *                       triggers the print dialog (user picks "Save as PDF").
+ *
+ * No external libraries — keeps bundle size unchanged. The PDF view is
+ * intentionally minimal HTML so the browser print engine renders it cleanly.
+ * =========================================================================== */
+
+import type { OsintReport } from "./types";
+import { generateInsights } from "./insights";
+
+const escapeHtml = (s: string): string =>
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const safeFileName = (input: string): string => {
+  const base = input.replace(/[^a-z0-9._-]/gi, "_").slice(0, 60) || "report";
+  return `osint-${base}-${Date.now()}`;
+};
+
+/** Trigger a browser download for arbitrary blob content. */
+const downloadBlob = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+/** Download the raw report as JSON. */
+export const exportReportAsJson = (report: OsintReport) => {
+  const blob = new Blob([JSON.stringify(report, null, 2)], {
+    type: "application/json;charset=utf-8;",
+  });
+  downloadBlob(blob, `${safeFileName(report.input)}.json`);
+};
+
+/** Build the printable HTML used by the PDF export window. */
+const buildPrintableHtml = (report: OsintReport): string => {
+  const insights = generateInsights(report);
+  const findingsByCat: Record<string, typeof report.findings> = {};
+  report.findings.forEach((f) => {
+    (findingsByCat[f.category] ??= []).push(f);
+  });
+
+  const insightsHtml =
+    insights.length === 0
+      ? ""
+      : `<section><h2>Insights</h2><ul>${insights
+          .map(
+            (i) =>
+              `<li><strong>[${escapeHtml(i.severity.toUpperCase())}]</strong> ${escapeHtml(
+                i.title,
+              )} — <span class="muted">${escapeHtml(i.description)}</span></li>`,
+          )
+          .join("")}</ul></section>`;
+
+  const findingsHtml =
+    report.findings.length === 0
+      ? `<p class="muted">No risk indicators detected.</p>`
+      : Object.entries(findingsByCat)
+          .map(
+            ([cat, items]) => `
+            <h3>${escapeHtml(cat)}</h3>
+            <ul>
+              ${items
+                .map(
+                  (f) => `
+                <li>
+                  <strong>${escapeHtml(f.title)}</strong>
+                  (severity ${f.severity}/100)
+                  ${f.detail ? `<br/><span class="muted">${escapeHtml(f.detail)}</span>` : ""}
+                  ${f.source ? `<br/><a href="${escapeHtml(f.source)}">${escapeHtml(f.source)}</a>` : ""}
+                </li>`,
+                )
+                .join("")}
+            </ul>`,
+          )
+          .join("");
+
+  const sourcesHtml =
+    report.sources.length === 0
+      ? ""
+      : `<section><h2>Sources</h2><ul>${report.sources
+          .map((s) => `<li><a href="${escapeHtml(s)}">${escapeHtml(s)}</a></li>`)
+          .join("")}</ul></section>`;
+
+  const evidenceHtml =
+    report.evidence.length === 0
+      ? ""
+      : `<section><h2>Evidence (SHA-256 sealed)</h2><ul>${report.evidence
+          .map(
+            (e) => `
+              <li>
+                <strong>${escapeHtml(e.label)}</strong>
+                <span class="muted">— ${escapeHtml(new Date(e.timestamp).toLocaleString())}</span>
+                <br/><code>sha256: ${escapeHtml(e.sha256)}</code>
+              </li>`,
+          )
+          .join("")}</ul></section>`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>OSINT Report — ${escapeHtml(report.input)}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; color: #1f2937; padding: 32px; max-width: 820px; margin: 0 auto; line-height: 1.5; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 24px 0 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+  h3 { font-size: 14px; margin: 14px 0 6px; text-transform: capitalize; color: #374151; }
+  p, li { font-size: 13px; }
+  .muted { color: #6b7280; }
+  .meta { font-size: 12px; color: #6b7280; margin-bottom: 16px; }
+  .score-box { display: inline-block; padding: 6px 12px; border-radius: 6px; font-weight: 600; color: #fff; }
+  .score-low { background: #16a34a; }
+  .score-medium { background: #d97706; }
+  .score-high { background: #dc2626; }
+  ul { padding-left: 20px; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; word-break: break-all; }
+  a { color: #2563eb; word-break: break-all; }
+  .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; }
+  @media print { body { padding: 0; } a { color: #1f2937; text-decoration: none; } }
+</style>
+</head>
+<body>
+  <h1>OSINT Intelligence Report</h1>
+  <p class="meta">Generated ${escapeHtml(new Date(report.generatedAt).toLocaleString())} · Engine ${escapeHtml(report.engineVersion)}</p>
+
+  <section>
+    <h2>Summary</h2>
+    <p><strong>Input:</strong> ${escapeHtml(report.input)} <span class="muted">(${escapeHtml(report.inputType)})</span></p>
+    <p><span class="score-box score-${escapeHtml(report.level)}">${report.score}/100 · ${escapeHtml(report.level.toUpperCase())} RISK</span></p>
+    <p>${escapeHtml(report.explanation)}</p>
+  </section>
+
+  ${insightsHtml}
+
+  <section>
+    <h2>Findings (${report.findings.length})</h2>
+    ${findingsHtml}
+  </section>
+
+  ${sourcesHtml}
+  ${evidenceHtml}
+
+  <p class="footer">
+    This report is generated by Traana AI for informational purposes only and does not constitute legal advice.
+  </p>
+
+  <script>window.addEventListener('load', () => setTimeout(() => window.print(), 250));</script>
+</body>
+</html>`;
+};
+
+/**
+ * Open a new window with a printable report and trigger the print dialog.
+ * The user can then choose "Save as PDF" from any modern browser.
+ */
+export const exportReportAsPdf = (report: OsintReport): boolean => {
+  const w = window.open("", "_blank", "noopener,noreferrer,width=900,height=1000");
+  if (!w) return false; // popup blocked
+  w.document.open();
+  w.document.write(buildPrintableHtml(report));
+  w.document.close();
+  return true;
+};
