@@ -16,6 +16,7 @@ import ToolPageLayout from "@/components/shared/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { ScanSearch, History } from "lucide-react";
 import OsintInputForm from "./components/OsintInputForm";
+import OsintNextStepsPanel from "./components/OsintNextStepsPanel";
 import OsintReportView from "./components/OsintReportView";
 import OsintLoadingState from "./components/OsintLoadingState";
 import OsintErrorCard from "./components/OsintErrorCard";
@@ -26,20 +27,20 @@ import { detectInputType } from "./_shared/detectInput";
 import type { OsintInputType } from "./_shared/types";
 
 const OsintModule = () => {
-  const { loading, report, error, scan } = useOsintScan();
+  const { loading, report, nextSteps, error, scan } = useOsintScan();
   const { entries } = useOsintHistory();
 
   // Remember the most recent input so the Retry button can re-run the same scan.
-  const lastInput = useRef<{ value: string | File; type?: OsintInputType } | null>(null);
+  const lastInput = useRef<{ value: string | File; type?: OsintInputType; platform?: string } | null>(null);
 
-  const handleSubmit = (value: string | File, forcedType?: OsintInputType) => {
-    lastInput.current = { value, type: forcedType };
-    scan(value, forcedType);
+  const handleSubmit = (value: string | File, forcedType?: OsintInputType, platform?: string) => {
+    lastInput.current = { value, type: forcedType, platform };
+    scan(value, forcedType, platform);
   };
 
   const handleRetry = () => {
     if (!lastInput.current) return;
-    scan(lastInput.current.value, lastInput.current.type);
+    scan(lastInput.current.value, lastInput.current.type, lastInput.current.platform);
   };
 
   // Best-effort detection so the loading screen can show input-specific steps.
@@ -77,10 +78,10 @@ const OsintModule = () => {
         {error && !loading && <OsintErrorCard message={error} onRetry={handleRetry} />}
 
         {report && !loading && (
-          // The most recent scan is auto-saved by useOsintScan; pinning is
-          // exposed on the dedicated history detail page where the entryId
-          // is stable. We omit entryId here to keep the live view simple.
-          <OsintReportView report={report} />
+          <>
+            <OsintReportView report={report} />
+            <OsintNextStepsPanel steps={nextSteps} />
+          </>
         )}
       </div>
     </ToolPageLayout>
