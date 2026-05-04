@@ -29,7 +29,9 @@ const PLATFORM_URL: Record<string, (u: string) => string> = {
   github:    (u) => `https://github.com/${u}`,
 };
 
-/* ---------------- PHONE ---------------- */
+/* ---------------- PHONE ----------------
+ * Free sources: libphonenumber-js (offline) + REST Countries (no key, CORS-OK).
+ */
 const enrichPhone = async (input: string): Promise<OsintFinding[]> => {
   const findings: OsintFinding[] = [];
   const parsed = parsePhoneNumberFromString(input, "IN");
@@ -54,14 +56,72 @@ const enrichPhone = async (input: string): Promise<OsintFinding[]> => {
     findings.push({
       id: "phone-type",
       title: `Line type: ${parsed.getType()}`,
+      detail: "Mobile, fixed-line, VoIP or toll-free classification inferred from the number range.",
       severity: 10,
       category: "metadata",
     });
   }
+
+  // REST Countries — free, no key, CORS-enabled. Adds region + flag context.
+  if (parsed.country) {
+    try {
+      const res = await fetch(
+        `https://restcountries.com/v3.1/alpha/${parsed.country}?fields=name,region,subregion,flag`,
+      );
+      if (res.ok) {
+        const c = await res.json();
+        findings.push({
+          id: "phone-country",
+          title: `${c.flag ?? ""} Origin: ${c.name?.common ?? parsed.country}`,
+          detail: `Region: ${c.region ?? "?"}${c.subregion ? ` · ${c.subregion}` : ""}`,
+          severity: 5,
+          category: "metadata",
+          source: `https://restcountries.com/v3.1/alpha/${parsed.country}`,
+        });
+      }
+    } catch {
+      /* offline — skip */
+    }
+  }
+
+  // Heuristic spam indicator: repeated digits or suspicious patterns.
+  const national = parsed.nationalNumber?.toString() ?? "";
+  if (/(\d)\1{4,}/.test(national) || /^0+$/.test(national)) {
+    findings.push({
+      id: "phone-spam-pattern",
+      title: "Suspicious digit pattern",
+      detail: "Number contains long repeating digits — commonly seen in spoofed/spam calls.",
+      severity: 55,
+      category: "reputation",
+    });
+  }
+
   return findings;
 };
 
-/* ---------------- EMAIL ---------------- */
+/* ---------------- EMAIL ----------------
+ * Free sources: Cloudflare DNS-over-HTTPS (MX) + offline disposable list
+ * + MX-provider classification + Gravatar existence (md5 + public endpoint).
+ */
+const MX_PROVIDERS: Array<{ match: RegExp; name: string }> = [
+  { match: /google|gmail|aspmx/i,  name: "Google Workspace / Gmail" },
+  { match: /outlook|microsoft|protection\.outlook/i, name: "Microsoft 365 / Outlook" },
+  { match: /zoho/i,                name: "Zoho Mail" },
+  { match: /proton/i,              name: "ProtonMail" },
+  { match: /yahoo/i,               name: "Yahoo Mail" },
+  { match: /icloud|apple/i,        name: "Apple iCloud" },
+  { match: /yandex/i,              name: "Yandex Mail" },
+  { match: /mail\.ru/i,            name: "Mail.ru" },
+];
+
+// Lightweight md5 (for Gravatar hash only — not for security).
+const md5 = async (s: string): Promise<string> => {
+  // Browser SubtleCrypto doesn't expose md5; fall back to a tiny implementation.
+  // For Gravatar we don't need cryptographic strength — just the standard hash.
+  const { default: SparkMD5 } = await import("spark-md5");
+  return SparkMD5.hash(s);
+};
+
 const enrichEmail = async (input: string): Promise<OsintFinding[]> => {
   const findings: OsintFinding[] = [];
   const domain = input.split("@")[1]?.toLowerCase();
@@ -77,6 +137,7 @@ const enrichEmail = async (input: string): Promise<OsintFinding[]> => {
     });
   }
 
+  // Cloudflare DNS-over-HTTPS — free, no key, CORS-OK.
   try {
     const res = await fetch(
       `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`,
@@ -85,14 +146,27 @@ const enrichEmail = async (input: string): Promise<OsintFinding[]> => {
     const json = await res.json();
     const answers: Array<{ data: string }> = json?.Answer ?? [];
     if (answers.length > 0) {
+      const mxData = answers.slice(0, 3).map((a) => a.data).join(" · ");
       findings.push({
         id: "email-mx-real",
         title: `MX records found for ${domain}`,
-        detail: answers.slice(0, 3).map((a) => a.data).join(" · "),
+        detail: mxData,
         severity: 5,
         category: "metadata",
         source: `https://cloudflare-dns.com/dns-query?name=${domain}&type=MX`,
       });
+
+      // Identify the email provider behind those MX hostnames.
+      const provider = MX_PROVIDERS.find((p) => p.match.test(mxData));
+      if (provider) {
+        findings.push({
+          id: "email-provider",
+          title: `Mail provider: ${provider.name}`,
+          detail: "Detected from the domain's MX records.",
+          severity: 5,
+          category: "metadata",
+        });
+      }
     } else {
       findings.push({
         id: "email-mx-none",
@@ -111,10 +185,31 @@ const enrichEmail = async (input: string): Promise<OsintFinding[]> => {
       category: "metadata",
     });
   }
+
+  // Gravatar — public, no key. 200 = profile exists, 404 = none.
+  try {
+    const hash = await md5(input.trim().toLowerCase());
+    const res = await fetch(`https://www.gravatar.com/${hash}.json`);
+    if (res.ok) {
+      findings.push({
+        id: "email-gravatar",
+        title: "Public Gravatar profile exists",
+        detail: "This email has a Gravatar — it may be linked to public accounts on WordPress, Stack Overflow, GitHub, etc.",
+        severity: 30,
+        category: "footprint",
+        source: `https://www.gravatar.com/${hash}`,
+      });
+    }
+  } catch {
+    /* Gravatar offline / blocked — silently skip */
+  }
+
   return findings;
 };
 
-/* ---------------- USERNAME ---------------- */
+/* ---------------- USERNAME ----------------
+ * Free sources: GitHub public API + Reddit public JSON + canonical platform URLs.
+ */
 const enrichUsername = async (input: string, platform?: string): Promise<OsintFinding[]> => {
   const findings: OsintFinding[] = [];
 
@@ -141,6 +236,34 @@ const enrichUsername = async (input: string, platform?: string): Promise<OsintFi
     }
   } catch {
     /* network blocked — skip */
+  }
+
+  // Reddit public JSON — CORS-enabled, no key.
+  try {
+    const res = await fetch(`https://www.reddit.com/user/${encodeURIComponent(input)}/about.json`);
+    if (res.status === 200) {
+      const j = await res.json();
+      const d = j?.data;
+      if (d?.name) {
+        findings.push({
+          id: "rd-real",
+          title: `Real Reddit account: u/${d.name}`,
+          detail: `${d.total_karma ?? 0} karma · created ${new Date((d.created_utc ?? 0) * 1000).toISOString().slice(0, 10)}${d.verified ? " · verified" : ""}`,
+          severity: 25,
+          category: "footprint",
+          source: `https://www.reddit.com/user/${d.name}`,
+        });
+      }
+    } else if (res.status === 404) {
+      findings.push({
+        id: "rd-none",
+        title: "No Reddit account found",
+        severity: 5,
+        category: "footprint",
+      });
+    }
+  } catch {
+    /* skip */
   }
 
   // Platform-specific guidance link (cannot probe due to CORS, but we surface
@@ -217,6 +340,35 @@ const enrichImage = async (file: File): Promise<OsintFinding[]> => {
     severity: 5,
     category: "metadata",
   });
+
+  // Reverse-image-search guidance — open these to check if the image is reused
+  // elsewhere on the web. We can't auto-search (CORS / no free API) but we can
+  // surface one-click links to the major engines.
+  findings.push({
+    id: "img-rev-google",
+    title: "Reverse search on Google Images",
+    detail: "Click to open Google Lens — upload this image manually to find similar/duplicate copies online.",
+    severity: 10,
+    category: "misuse",
+    source: "https://images.google.com/?ogbl",
+  });
+  findings.push({
+    id: "img-rev-tineye",
+    title: "Reverse search on TinEye",
+    detail: "TinEye specializes in finding modified/reused versions of an image across the web.",
+    severity: 10,
+    category: "misuse",
+    source: "https://tineye.com/",
+  });
+  findings.push({
+    id: "img-rev-yandex",
+    title: "Reverse search on Yandex Images",
+    detail: "Yandex often surfaces matches that Google misses, especially for faces.",
+    severity: 10,
+    category: "misuse",
+    source: "https://yandex.com/images/",
+  });
+
   return findings;
 };
 
@@ -250,7 +402,16 @@ export const enrichReport = async (
     /* keep original report */
   }
 
-  if (extra.length === 0) return report;
+  if (extra.length === 0) {
+    // Honest fallback — never fabricate data.
+    extra = [{
+      id: "no-public-data",
+      title: "No additional public data found",
+      detail: "Free public sources returned nothing for this input. Try a different platform or input variant.",
+      severity: 0,
+      category: "metadata",
+    }];
+  }
 
   const merged = [...report.findings, ...extra];
   const score = computeScore(merged);

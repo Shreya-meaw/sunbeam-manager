@@ -30,6 +30,7 @@ import OsintRiskMeter from "./OsintRiskMeter";
 import OsintInsightsPanel from "./OsintInsightsPanel";
 import OsintTimeline from "./OsintTimeline";
 import OsintExportBar from "./OsintExportBar";
+import PhoneIntelPanel from "./PhoneIntelPanel";
 import { generateInsights } from "../_shared/insights";
 
 const LEVEL_META = {
@@ -188,6 +189,9 @@ const OsintReportView = ({ report, entryId }: OsintReportViewProps) => {
           </div>
         </div>
       </Card>
+
+      {/* ============ Phone Intelligence (only for phone scans) ============ */}
+      <PhoneIntelPanel report={report} />
 
       {/* ============ Step-based result tabs ============
        * Avoids overwhelming the user — surface Risk first, then Insights,

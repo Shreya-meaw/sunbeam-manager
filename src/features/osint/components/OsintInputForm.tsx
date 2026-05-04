@@ -97,7 +97,7 @@ const OsintInputForm = ({ loading, onSubmit }: OsintInputFormProps) => {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Uses free public APIs (Cloudflare DNS, GitHub, libphonenumber, EXIF). No API keys required. If a source has no data, you'll see a clear "No data found" instead of fabricated info.
+        Uses free public APIs only — Cloudflare DNS (MX), GitHub, Reddit, Gravatar, REST Countries, libphonenumber, EXIF. No API keys required. If a source returns nothing you'll see a clear "No data found" instead of fabricated info.
       </p>
     </div>
   );

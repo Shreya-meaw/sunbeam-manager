@@ -8,16 +8,16 @@ import { ArrowRight, ArrowLeft, CheckCircle, ShieldCheck, HeartHandshake } from 
 const rotatingKeys = ["detects", "analyzes", "protects", "guides", "documents"] as const;
 
 const issueOptions = [
-  { key: "fakeProfile", icon: "01", emoji: "👤" },
-  { key: "phishingLink", icon: "02", emoji: "🔗" },
-  { key: "onlineScam", icon: "03", emoji: "💸" },
-  { key: "cyberHarassment", icon: "04", emoji: "🚫" },
-  { key: "dataBreach", icon: "05", emoji: "🔓" },
-  { key: "accountHacked", icon: "06", emoji: "🔑" },
-  { key: "blackmail", icon: "07", emoji: "⚠️" },
-  { key: "identityTheft", icon: "08", emoji: "🪪" },
-  { key: "financialFraud", icon: "09", emoji: "🏦" },
-  { key: "suspiciousMessage", icon: "10", emoji: "💬" },
+  { key: "fakeProfile", icon: "01", img: "https://www.shutterstock.com/image-vector/vector-illustration-fake-account-icon-260nw-2565053159.jpg" },
+  { key: "phishingLink", icon: "02", img: "https://cdn-icons-png.flaticon.com/512/3067/3067762.png" },
+  { key: "onlineScam", icon: "03", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2lZdkOFntTu_oaBBbNxwFKd4HFfd88xa23g&s" },
+  { key: "cyberHarassment", icon: "04", img: "https://www.shutterstock.com/image-vector/cyberbullying-icon-social-media-harassment-600nw-2474849413.jpg" },
+  { key: "dataBreach", icon: "05", img: "https://www.shutterstock.com/image-vector/data-breach-information-leak-vector-600nw-2374344805.jpg" },
+  { key: "accountHacked", icon: "06", img: "https://t4.ftcdn.net/jpg/15/46/13/51/360_F_1546135182_ZcQ5CBQygGqCuXSeL3S9evcZcUwmHnYD.jpg" },
+  { key: "blackmail", icon: "07", img: "https://www.shutterstock.com/image-vector/blackmail-icon-glyph-vector-illustration-600nw-2664815239.jpg" },
+  { key: "identityTheft", icon: "08", img: "https://www.shutterstock.com/image-vector/identity-theft-icon-element-design-600nw-2640072673.jpg" },
+  { key: "financialFraud", icon: "09", img: "https://media.istockphoto.com/id/1140555600/vector/financial-fraud-line-icon-concept-financial-fraud-flat-vector-symbol-sign-outline.jpg?s=612x612&w=0&k=20&c=S3IDxInCwYBzVyb2KzMsnrzOq3eHQYN_9yB2Avt5CfM=" },
+  { key: "suspiciousMessage", icon: "10", img: "https://cdn-icons-png.freepik.com/512/260/260145.png" },
 ];
 
 const issueQuestions: Record<string, string[]> = {
@@ -133,7 +133,13 @@ const HeroSection = () => {
                     onClick={() => handleOptionClick(opt.key)}
                     className="group flex flex-col items-center gap-2 p-3.5 rounded-lg border border-border bg-card hover:border-primary/40 hover:bg-secondary hover:shadow-soft transition-all duration-200 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
-                    <span className="text-xl leading-none transition-transform group-hover:scale-110">{opt.emoji}</span>
+                     {/* ✅ IMAGE USED */}
+                   <img
+  src={opt.img}
+  alt={opt.key}
+  className="w-10 h-10 object-cover rounded-md border border-border transition-transform duration-200 group-hover:scale-110"
+/>
+
                     <span className="text-xs font-medium text-foreground leading-tight group-hover:text-primary transition-colors">
                       {t(`hero.option.${opt.key}`)}
                     </span>
