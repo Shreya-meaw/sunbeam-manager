@@ -48,8 +48,7 @@ export const useOsintScan = (): UseOsintScanState => {
               score: Math.round(enriched.score),
               level: enriched.level,
               report: enriched as unknown as Record<string, unknown>,
-            }]);
-            });
+            }] as never);
           }
         } catch (persistErr) {
           console.warn("scan_history persist failed", persistErr);
