@@ -41,13 +41,14 @@ export const useOsintScan = (): UseOsintScanState => {
         try {
           const { data: { user } } = await supabase.auth.getUser();
           if (user) {
-            await supabase.from("scan_history").insert({
+            await supabase.from("scan_history").insert([{
               user_id: user.id,
               input: enriched.input,
               input_type: enriched.inputType,
               score: Math.round(enriched.score),
               level: enriched.level,
               report: enriched as unknown as Record<string, unknown>,
+            }]);
             });
           }
         } catch (persistErr) {
