@@ -40,6 +40,7 @@ import OsintModule from "@/features/osint/OsintModule";
 import OsintHistoryPage from "@/features/osint/pages/OsintHistoryPage";
 import OsintHistoryDetailPage from "@/features/osint/pages/OsintHistoryDetailPage";
 import OsintDebugPanel from "@/features/osint/pages/OsintDebugPanel";
+import IntegrationsSettings from "@/pages/dashboard/IntegrationsSettings";
 
 const queryClient = new QueryClient();
 
@@ -85,6 +86,7 @@ const App = () => (
                   <Route path="/dashboard/fingerprint" element={<DigitalFingerprint />} />
                   <Route path="/dashboard/government-guide" element={<GovernmentGuide />} />
                   <Route path="/dashboard/emotional-support" element={<EmotionalSupport />} />
+                  <Route path="/dashboard/settings/integrations" element={<IntegrationsSettings />} />
                 </Route>
               </Route>
               <Route path="*" element={<NotFound />} />
