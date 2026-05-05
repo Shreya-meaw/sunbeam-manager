@@ -14,9 +14,8 @@ export type OsintMode = "mock" | "backend";
 
 const STORAGE_KEY = "traana_osint_mode";
 
-/** True when a real backend URL has been configured at build time. */
-export const hasBackendConfigured = (): boolean =>
-  Boolean((import.meta.env.VITE_OSINT_API_URL ?? "").trim());
+/** Backend (edge function) is always available now. */
+export const hasBackendConfigured = (): boolean => true;
 
 /** Read the persisted mode (defaults to "mock"). */
 export const getOsintMode = (): OsintMode => {
