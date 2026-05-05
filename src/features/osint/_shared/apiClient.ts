@@ -272,38 +272,20 @@ const isOsintReport = (v: unknown): v is OsintReport => {
   );
 };
 
-/** Real-backend path. Only invoked when mode === "backend". */
+/** Real-backend path: calls our Supabase edge function `osint-analyze`. */
 const fetchFromBackend = async (body: AnalyzeRequest): Promise<OsintReport> => {
-  const base = (import.meta.env.VITE_OSINT_API_URL ?? "").replace(/\/$/, "");
-  if (!base) {
-    throw new OsintApiError(
-      "Backend mode is selected but VITE_OSINT_API_URL is not set. Switch to Mock mode or configure the backend URL.",
-    );
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data, error } = await supabase.functions.invoke("osint-analyze", { body });
+  if (error) {
+    throw new OsintApiError(error.message || "Edge function call failed");
   }
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    Accept: "application/json",
-  };
-  const token = getAuthToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  const res = await fetch(`${base}/api/osint/analyze`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new OsintApiError(
-      `Backend rejected request (${res.status}): ${text || res.statusText}`,
-      res.status,
-    );
+  if (data && typeof data === "object" && "error" in data) {
+    throw new OsintApiError(String((data as { error: string }).error));
   }
-  const json = await res.json();
-  if (!isOsintReport(json)) {
+  if (!isOsintReport(data)) {
     throw new OsintApiError("Backend returned a malformed OsintReport.");
   }
-  return json;
+  return data;
 };
 
 /**

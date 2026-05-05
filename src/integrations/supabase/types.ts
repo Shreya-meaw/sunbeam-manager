@@ -519,6 +519,39 @@ export type Database = {
           },
         ]
       }
+      scan_history: {
+        Row: {
+          created_at: string
+          id: string
+          input: string
+          input_type: string
+          level: string
+          report: Json
+          score: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          input: string
+          input_type: string
+          level?: string
+          report: Json
+          score?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          input?: string
+          input_type?: string
+          level?: string
+          report?: Json
+          score?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       solar_checklist: {
         Row: {
           completion_date: string | null
