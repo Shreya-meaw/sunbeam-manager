@@ -17,7 +17,7 @@ const STORAGE_KEY = "traana_osint_mode";
 /** Backend (edge function) is always available now. */
 export const hasBackendConfigured = (): boolean => true;
 
-/** Read the persisted mode (defaults to "mock"). */
+/** Read the persisted mode (defaults to "backend"). */
 export const getOsintMode = (): OsintMode => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -25,7 +25,7 @@ export const getOsintMode = (): OsintMode => {
   } catch {
     /* localStorage may be unavailable */
   }
-  return "mock";
+  return "backend";
 };
 
 type Listener = (mode: OsintMode) => void;
