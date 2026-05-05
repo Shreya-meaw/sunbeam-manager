@@ -48,7 +48,7 @@ describe("ProtectedRoute", () => {
       isAuthenticated: false,
       login: async () => {},
       register: async () => {},
-      logout: () => {},
+      logout: async () => {},
     });
 
     renderAtWithLocation("/dashboard/home?tab=cases");
@@ -67,7 +67,7 @@ describe("ProtectedRoute", () => {
       isAuthenticated: true,
       login: async () => {},
       register: async () => {},
-      logout: () => {},
+      logout: async () => {},
     });
 
     renderAt("/dashboard/home");
@@ -80,7 +80,7 @@ describe("ProtectedRoute", () => {
       isAuthenticated: false,
       login: async () => {},
       register: async () => {},
-      logout: () => {},
+      logout: async () => {},
     });
 
     renderAtWithLocation("/dashboard/tool/image-risk");
