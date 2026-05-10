@@ -9,8 +9,23 @@
  * intentionally minimal HTML so the browser print engine renders it cleanly.
  * =========================================================================== */
 
-import type { OsintReport } from "./types";
+import type { OsintReport, OsintFinding, OsintEvidence } from "./types";
 import { generateInsights } from "./insights";
+import { getFindingAudit } from "./findingAudit";
+
+/** Pick the evidence records most likely tied to a finding's engine. */
+const matchEvidenceForFinding = (
+  finding: OsintFinding,
+  evidence: OsintEvidence[],
+): OsintEvidence[] => {
+  const audit = getFindingAudit(finding);
+  const tokens = audit.engine.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 3);
+  const matches = evidence.filter((e) => {
+    const lbl = e.label.toLowerCase();
+    return tokens.some((t) => lbl.includes(t));
+  });
+  return matches.length > 0 ? matches : evidence;
+};
 
 const escapeHtml = (s: string): string =>
   s
