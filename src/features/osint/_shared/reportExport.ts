@@ -9,8 +9,23 @@
  * intentionally minimal HTML so the browser print engine renders it cleanly.
  * =========================================================================== */
 
-import type { OsintReport } from "./types";
+import type { OsintReport, OsintFinding, OsintEvidence } from "./types";
 import { generateInsights } from "./insights";
+import { getFindingAudit } from "./findingAudit";
+
+/** Pick the evidence records most likely tied to a finding's engine. */
+const matchEvidenceForFinding = (
+  finding: OsintFinding,
+  evidence: OsintEvidence[],
+): OsintEvidence[] => {
+  const audit = getFindingAudit(finding);
+  const tokens = audit.engine.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 3);
+  const matches = evidence.filter((e) => {
+    const lbl = e.label.toLowerCase();
+    return tokens.some((t) => lbl.includes(t));
+  });
+  return matches.length > 0 ? matches : evidence;
+};
 
 const escapeHtml = (s: string): string =>
   s
@@ -72,19 +87,44 @@ const buildPrintableHtml = (report: OsintReport): string => {
           .map(
             ([cat, items]) => `
             <h3>${escapeHtml(cat)}</h3>
-            <ul>
-              ${items
-                .map(
-                  (f) => `
-                <li>
-                  <strong>${escapeHtml(f.title)}</strong>
-                  (severity ${f.severity}/100)
-                  ${f.detail ? `<br/><span class="muted">${escapeHtml(f.detail)}</span>` : ""}
-                  ${f.source ? `<br/><a href="${escapeHtml(f.source)}">${escapeHtml(f.source)}</a>` : ""}
-                </li>`,
-                )
-                .join("")}
-            </ul>`,
+            ${items
+              .map((f) => {
+                const audit = getFindingAudit(f);
+                const matched = matchEvidenceForFinding(f, report.evidence);
+                const evidenceList = matched.length
+                  ? `<ul class="evidence-list">${matched
+                      .map(
+                        (e) => `<li>
+                          <strong>${escapeHtml(e.label)}</strong>
+                          <span class="muted"> — ${escapeHtml(new Date(e.timestamp).toISOString())}</span>
+                          <br/><code>sha256: ${escapeHtml(e.sha256)}</code>
+                          ${e.source ? `<br/><a href="${escapeHtml(e.source)}">${escapeHtml(e.source)}</a>` : ""}
+                        </li>`,
+                      )
+                      .join("")}</ul>`
+                  : `<p class="muted">No evidence captured for this finding.</p>`;
+                return `
+                  <div class="finding">
+                    <p class="finding-title"><strong>${escapeHtml(f.title)}</strong>
+                      <span class="muted">(severity ${f.severity}/100)</span></p>
+                    ${f.detail ? `<p class="muted">${escapeHtml(f.detail)}</p>` : ""}
+                    <table class="audit-grid">
+                      <tr><th>Rule</th><td><code>${escapeHtml(audit.rule)}</code></td></tr>
+                      <tr><th>Engine</th><td>${escapeHtml(audit.engine)}</td></tr>
+                      <tr><th>Source</th><td><code>${escapeHtml(audit.module)}</code></td></tr>
+                      <tr><th>Captured at</th><td><code>${escapeHtml(new Date(report.generatedAt).toISOString())}</code></td></tr>
+                      <tr><th>Input type</th><td>${escapeHtml(report.inputType)}</td></tr>
+                      <tr><th>Input value</th><td><code>${escapeHtml(report.input)}</code></td></tr>
+                      <tr><th>Category</th><td>${escapeHtml(f.category)}</td></tr>
+                      ${f.source ? `<tr><th>External source</th><td><a href="${escapeHtml(f.source)}">${escapeHtml(f.source)}</a></td></tr>` : ""}
+                    </table>
+                    <p class="audit-section-label">Matched evidence (${matched.length})</p>
+                    ${evidenceList}
+                    <p class="audit-section-label">Remediation</p>
+                    <p class="remediation">${escapeHtml(audit.remediation)}</p>
+                  </div>`;
+              })
+              .join("")}`,
           )
           .join("");
 
@@ -131,7 +171,16 @@ const buildPrintableHtml = (report: OsintReport): string => {
   code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; word-break: break-all; }
   a { color: #2563eb; word-break: break-all; }
   .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; }
-  @media print { body { padding: 0; } a { color: #1f2937; text-decoration: none; } }
+  .finding { border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 12px; margin: 8px 0 12px; page-break-inside: avoid; background: #fafafa; }
+  .finding-title { margin: 0 0 4px; }
+  .audit-grid { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+  .audit-grid th { text-align: left; color: #6b7280; font-weight: 500; padding: 3px 8px 3px 0; vertical-align: top; width: 130px; white-space: nowrap; }
+  .audit-grid td { padding: 3px 0; vertical-align: top; word-break: break-word; }
+  .audit-section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; margin: 10px 0 4px; }
+  .evidence-list { margin: 4px 0 0; padding-left: 18px; }
+  .evidence-list li { margin-bottom: 6px; }
+  .remediation { margin: 0; padding: 8px 10px; background: #eef2ff; border-left: 3px solid #4f46e5; border-radius: 4px; font-size: 12px; }
+  @media print { body { padding: 0; } a { color: #1f2937; text-decoration: none; } .finding { background: #fff; } }
 </style>
 </head>
 <body>
