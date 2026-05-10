@@ -171,7 +171,16 @@ const buildPrintableHtml = (report: OsintReport): string => {
   code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; word-break: break-all; }
   a { color: #2563eb; word-break: break-all; }
   .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; }
-  @media print { body { padding: 0; } a { color: #1f2937; text-decoration: none; } }
+  .finding { border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 12px; margin: 8px 0 12px; page-break-inside: avoid; background: #fafafa; }
+  .finding-title { margin: 0 0 4px; }
+  .audit-grid { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+  .audit-grid th { text-align: left; color: #6b7280; font-weight: 500; padding: 3px 8px 3px 0; vertical-align: top; width: 130px; white-space: nowrap; }
+  .audit-grid td { padding: 3px 0; vertical-align: top; word-break: break-word; }
+  .audit-section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; margin: 10px 0 4px; }
+  .evidence-list { margin: 4px 0 0; padding-left: 18px; }
+  .evidence-list li { margin-bottom: 6px; }
+  .remediation { margin: 0; padding: 8px 10px; background: #eef2ff; border-left: 3px solid #4f46e5; border-radius: 4px; font-size: 12px; }
+  @media print { body { padding: 0; } a { color: #1f2937; text-decoration: none; } .finding { background: #fff; } }
 </style>
 </head>
 <body>
