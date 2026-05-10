@@ -87,19 +87,44 @@ const buildPrintableHtml = (report: OsintReport): string => {
           .map(
             ([cat, items]) => `
             <h3>${escapeHtml(cat)}</h3>
-            <ul>
-              ${items
-                .map(
-                  (f) => `
-                <li>
-                  <strong>${escapeHtml(f.title)}</strong>
-                  (severity ${f.severity}/100)
-                  ${f.detail ? `<br/><span class="muted">${escapeHtml(f.detail)}</span>` : ""}
-                  ${f.source ? `<br/><a href="${escapeHtml(f.source)}">${escapeHtml(f.source)}</a>` : ""}
-                </li>`,
-                )
-                .join("")}
-            </ul>`,
+            ${items
+              .map((f) => {
+                const audit = getFindingAudit(f);
+                const matched = matchEvidenceForFinding(f, report.evidence);
+                const evidenceList = matched.length
+                  ? `<ul class="evidence-list">${matched
+                      .map(
+                        (e) => `<li>
+                          <strong>${escapeHtml(e.label)}</strong>
+                          <span class="muted"> — ${escapeHtml(new Date(e.timestamp).toISOString())}</span>
+                          <br/><code>sha256: ${escapeHtml(e.sha256)}</code>
+                          ${e.source ? `<br/><a href="${escapeHtml(e.source)}">${escapeHtml(e.source)}</a>` : ""}
+                        </li>`,
+                      )
+                      .join("")}</ul>`
+                  : `<p class="muted">No evidence captured for this finding.</p>`;
+                return `
+                  <div class="finding">
+                    <p class="finding-title"><strong>${escapeHtml(f.title)}</strong>
+                      <span class="muted">(severity ${f.severity}/100)</span></p>
+                    ${f.detail ? `<p class="muted">${escapeHtml(f.detail)}</p>` : ""}
+                    <table class="audit-grid">
+                      <tr><th>Rule</th><td><code>${escapeHtml(audit.rule)}</code></td></tr>
+                      <tr><th>Engine</th><td>${escapeHtml(audit.engine)}</td></tr>
+                      <tr><th>Source</th><td><code>${escapeHtml(audit.module)}</code></td></tr>
+                      <tr><th>Captured at</th><td><code>${escapeHtml(new Date(report.generatedAt).toISOString())}</code></td></tr>
+                      <tr><th>Input type</th><td>${escapeHtml(report.inputType)}</td></tr>
+                      <tr><th>Input value</th><td><code>${escapeHtml(report.input)}</code></td></tr>
+                      <tr><th>Category</th><td>${escapeHtml(f.category)}</td></tr>
+                      ${f.source ? `<tr><th>External source</th><td><a href="${escapeHtml(f.source)}">${escapeHtml(f.source)}</a></td></tr>` : ""}
+                    </table>
+                    <p class="audit-section-label">Matched evidence (${matched.length})</p>
+                    ${evidenceList}
+                    <p class="audit-section-label">Remediation</p>
+                    <p class="remediation">${escapeHtml(audit.remediation)}</p>
+                  </div>`;
+              })
+              .join("")}`,
           )
           .join("");
 
