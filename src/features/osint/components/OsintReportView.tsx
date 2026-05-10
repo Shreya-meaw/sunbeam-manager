@@ -24,6 +24,7 @@ import {
   ShieldCheck, ShieldAlert, ShieldX, ExternalLink, FileLock2,
   ChevronDown, ChevronRight, Globe, UserCircle2, ImageIcon,
   DatabaseZap, Eye, Tag, Sparkles, Lightbulb, ListChecks,
+  Wrench, Cpu, FileCode2, Hash,
 } from "lucide-react";
 import type { OsintReport, OsintFinding } from "@/features/osint/_shared/types";
 import OsintRiskMeter from "./OsintRiskMeter";
@@ -32,6 +33,7 @@ import OsintTimeline from "./OsintTimeline";
 import OsintExportBar from "./OsintExportBar";
 import PhoneIntelPanel from "./PhoneIntelPanel";
 import { generateInsights } from "../_shared/insights";
+import { getFindingAudit } from "../_shared/findingAudit";
 
 const LEVEL_META = {
   low:    { label: "Low risk",    Icon: ShieldCheck, tone: "text-[hsl(var(--risk-low))]" },
