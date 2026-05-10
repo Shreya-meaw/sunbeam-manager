@@ -75,9 +75,34 @@ const GROUP_META: Record<
  * EXPANDABLE FINDING ROW
  * Click to reveal raw severity number, source URL, and capture timestamp.
  * ------------------------------------------------------------------------- */
-const FindingRow = ({ finding, capturedAt }: { finding: OsintFinding; capturedAt: string }) => {
+const FindingRow = ({
+  finding,
+  capturedAt,
+  input,
+  inputType,
+  evidence,
+}: {
+  finding: OsintFinding;
+  capturedAt: string;
+  input: string;
+  inputType: OsintReport["inputType"];
+  evidence: OsintReport["evidence"];
+}) => {
   const [open, setOpen] = useState(false);
   const audit = getFindingAudit(finding);
+
+  // Match evidence to this finding by overlap between the engine label and
+  // the evidence label (e.g. engine "IPQualityScore — phone" → label
+  // "IPQualityScore phone"). Fall back to all evidence if no overlap.
+  const matchedEvidence = useMemo(() => {
+    const tokens = audit.engine.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 3);
+    const matches = evidence.filter((e) => {
+      const lbl = e.label.toLowerCase();
+      return tokens.some((t) => lbl.includes(t));
+    });
+    return matches.length > 0 ? matches : evidence;
+  }, [audit.engine, evidence]);
+
   return (
     <li className="rounded-lg border border-border bg-card/50 overflow-hidden">
       <button
@@ -134,8 +159,21 @@ const FindingRow = ({ finding, capturedAt }: { finding: OsintFinding; capturedAt
 
           <Separator />
 
-          {/* Severity / category / capture metadata */}
+          {/* Capture metadata */}
           <div className="space-y-1.5">
+            <p>
+              <span className="text-muted-foreground">Captured at:</span>{" "}
+              <span className="font-mono">{new Date(capturedAt).toISOString()}</span>{" "}
+              <span className="text-muted-foreground">({new Date(capturedAt).toLocaleString()})</span>
+            </p>
+            <p>
+              <span className="text-muted-foreground">Input type:</span>{" "}
+              <Badge variant="outline" className="capitalize text-[10px] py-0">{inputType}</Badge>
+            </p>
+            <p className="break-all">
+              <span className="text-muted-foreground">Input value:</span>{" "}
+              <span className="font-mono">{input}</span>
+            </p>
             <p>
               <span className="text-muted-foreground">Severity score:</span>{" "}
               <span className="font-mono">{finding.severity}/100</span>
@@ -143,10 +181,6 @@ const FindingRow = ({ finding, capturedAt }: { finding: OsintFinding; capturedAt
             <p>
               <span className="text-muted-foreground">Category:</span>{" "}
               <span className="capitalize">{finding.category}</span>
-            </p>
-            <p>
-              <span className="text-muted-foreground">Captured:</span>{" "}
-              {new Date(capturedAt).toLocaleString()}
             </p>
             {finding.source && (
               <p className="break-all">
@@ -160,6 +194,51 @@ const FindingRow = ({ finding, capturedAt }: { finding: OsintFinding; capturedAt
                   {finding.source} <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
               </p>
+            )}
+          </div>
+
+          <Separator />
+
+          {/* Matched evidence */}
+          <div>
+            <p className="flex items-center gap-1.5 font-medium text-foreground mb-1.5">
+              <FileLock2 className="h-3.5 w-3.5 text-primary" />
+              Matched evidence ({matchedEvidence.length})
+            </p>
+            {matchedEvidence.length === 0 ? (
+              <p className="text-muted-foreground">No evidence captured for this finding.</p>
+            ) : (
+              <ul className="space-y-2">
+                {matchedEvidence.map((e, i) => (
+                  <li
+                    key={`${e.sha256}-${i}`}
+                    className="rounded-md border border-border bg-card/60 p-2 space-y-1"
+                  >
+                    <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                      <p className="font-medium text-foreground">{e.label}</p>
+                      <p className="text-[10px] text-muted-foreground font-mono">
+                        {new Date(e.timestamp).toISOString()}
+                      </p>
+                    </div>
+                    <p className="font-mono text-[10px] break-all text-muted-foreground">
+                      <span className="text-foreground">sha256:</span> {e.sha256}
+                    </p>
+                    {e.source && (
+                      <p className="break-all">
+                        <span className="text-muted-foreground">source:</span>{" "}
+                        <a
+                          href={e.source}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary hover:underline inline-flex items-center gap-1"
+                        >
+                          {e.source} <ExternalLink className="h-3 w-3 shrink-0" />
+                        </a>
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
 
