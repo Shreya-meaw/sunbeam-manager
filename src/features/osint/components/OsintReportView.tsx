@@ -77,6 +77,7 @@ const GROUP_META: Record<
  * ------------------------------------------------------------------------- */
 const FindingRow = ({ finding, capturedAt }: { finding: OsintFinding; capturedAt: string }) => {
   const [open, setOpen] = useState(false);
+  const audit = getFindingAudit(finding);
   return (
     <li className="rounded-lg border border-border bg-card/50 overflow-hidden">
       <button
@@ -106,32 +107,72 @@ const FindingRow = ({ finding, capturedAt }: { finding: OsintFinding; capturedAt
         </div>
       </button>
       {open && (
-        <div className="border-t border-border bg-muted/20 px-3 py-3 text-xs space-y-1.5 animate-fade-in">
-          <p>
-            <span className="text-muted-foreground">Severity score:</span>{" "}
-            <span className="font-mono">{finding.severity}/100</span>
-          </p>
-          <p>
-            <span className="text-muted-foreground">Category:</span>{" "}
-            <span className="capitalize">{finding.category}</span>
-          </p>
-          <p>
-            <span className="text-muted-foreground">Captured:</span>{" "}
-            {new Date(capturedAt).toLocaleString()}
-          </p>
-          {finding.source && (
-            <p className="break-all">
-              <span className="text-muted-foreground">Source:</span>{" "}
-              <a
-                href={finding.source}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline inline-flex items-center gap-1"
-              >
-                {finding.source} <ExternalLink className="h-3 w-3 shrink-0" />
-              </a>
+        <div className="border-t border-border bg-muted/20 px-3 py-3 text-xs space-y-3 animate-fade-in">
+          {/* Audit grid: rule + engine + module */}
+          <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1.5">
+            <p className="flex items-start gap-1.5 break-all">
+              <Hash className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
+              <span>
+                <span className="text-muted-foreground">Rule:</span>{" "}
+                <span className="font-mono">{audit.rule}</span>
+              </span>
             </p>
-          )}
+            <p className="flex items-start gap-1.5">
+              <Cpu className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
+              <span>
+                <span className="text-muted-foreground">Engine:</span> {audit.engine}
+              </span>
+            </p>
+            <p className="flex items-start gap-1.5 sm:col-span-2 break-all">
+              <FileCode2 className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
+              <span>
+                <span className="text-muted-foreground">Source:</span>{" "}
+                <span className="font-mono">{audit.module}</span>
+              </span>
+            </p>
+          </div>
+
+          <Separator />
+
+          {/* Severity / category / capture metadata */}
+          <div className="space-y-1.5">
+            <p>
+              <span className="text-muted-foreground">Severity score:</span>{" "}
+              <span className="font-mono">{finding.severity}/100</span>
+            </p>
+            <p>
+              <span className="text-muted-foreground">Category:</span>{" "}
+              <span className="capitalize">{finding.category}</span>
+            </p>
+            <p>
+              <span className="text-muted-foreground">Captured:</span>{" "}
+              {new Date(capturedAt).toLocaleString()}
+            </p>
+            {finding.source && (
+              <p className="break-all">
+                <span className="text-muted-foreground">External source:</span>{" "}
+                <a
+                  href={finding.source}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline inline-flex items-center gap-1"
+                >
+                  {finding.source} <ExternalLink className="h-3 w-3 shrink-0" />
+                </a>
+              </p>
+            )}
+          </div>
+
+          <Separator />
+
+          {/* Remediation */}
+          <div className="rounded-md border border-border bg-card/60 p-2.5">
+            <p className="flex items-center gap-1.5 font-medium text-foreground mb-1">
+              <Wrench className="h-3.5 w-3.5 text-primary" />
+              Remediation
+            </p>
+            <p className="text-muted-foreground leading-relaxed">{audit.remediation}</p>
+          </div>
         </div>
       )}
     </li>
