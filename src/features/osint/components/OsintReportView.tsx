@@ -377,7 +377,14 @@ const OsintReportView = ({ report, entryId }: OsintReportViewProps) => {
                       </div>
                       <ul className="space-y-2">
                         {items.map((f) => (
-                          <FindingRow key={f.id} finding={f} capturedAt={report.generatedAt} />
+                          <FindingRow
+                            key={f.id}
+                            finding={f}
+                            capturedAt={report.generatedAt}
+                            input={report.input}
+                            inputType={report.inputType}
+                            evidence={report.evidence}
+                          />
                         ))}
                       </ul>
                     </div>
