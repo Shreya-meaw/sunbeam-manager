@@ -13,7 +13,12 @@
 import type { OsintFinding } from "./types";
 
 export interface FindingAudit {
+  /** Full rule identifier (same value as finding.id). */
   rule: string;
+  /** Rule family prefix — e.g. "gsb", "em", "p", "un", "i". */
+  ruleFamily: string;
+  /** Stable per-finding identifier (== finding.id). */
+  findingId: string;
   engine: string;
   module: string;
   remediation: string;
