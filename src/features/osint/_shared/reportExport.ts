@@ -109,7 +109,8 @@ const buildPrintableHtml = (report: OsintReport): string => {
                       <span class="muted">(severity ${f.severity}/100)</span></p>
                     ${f.detail ? `<p class="muted">${escapeHtml(f.detail)}</p>` : ""}
                     <table class="audit-grid">
-                      <tr><th>Rule</th><td><code>${escapeHtml(audit.rule)}</code></td></tr>
+                      <tr><th>Rule ID</th><td><code>${escapeHtml(audit.rule)}</code> <span class="muted">(family: <code>${escapeHtml(audit.ruleFamily)}</code>)</span></td></tr>
+                      <tr><th>Finding ID</th><td><code>${escapeHtml(audit.findingId)}</code></td></tr>
                       <tr><th>Engine</th><td>${escapeHtml(audit.engine)}</td></tr>
                       <tr><th>Source</th><td><code>${escapeHtml(audit.module)}</code></td></tr>
                       <tr><th>Captured at</th><td><code>${escapeHtml(new Date(report.generatedAt).toISOString())}</code></td></tr>
