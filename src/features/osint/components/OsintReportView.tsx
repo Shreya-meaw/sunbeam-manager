@@ -138,8 +138,18 @@ const FindingRow = ({
             <p className="flex items-start gap-1.5 break-all">
               <Hash className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
               <span>
-                <span className="text-muted-foreground">Rule:</span>{" "}
-                <span className="font-mono">{audit.rule}</span>
+                <span className="text-muted-foreground">Rule ID:</span>{" "}
+                <span className="font-mono">{audit.rule}</span>{" "}
+                <span className="text-muted-foreground">(family:</span>{" "}
+                <span className="font-mono">{audit.ruleFamily}</span>
+                <span className="text-muted-foreground">)</span>
+              </span>
+            </p>
+            <p className="flex items-start gap-1.5 break-all">
+              <Hash className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
+              <span>
+                <span className="text-muted-foreground">Finding ID:</span>{" "}
+                <span className="font-mono">{audit.findingId}</span>
               </span>
             </p>
             <p className="flex items-start gap-1.5">
