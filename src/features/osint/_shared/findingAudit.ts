@@ -89,8 +89,12 @@ const matchPrefix = (id: string): PrefixSpec | undefined => {
 
 export function getFindingAudit(finding: OsintFinding): FindingAudit {
   const spec = matchPrefix(finding.id);
+  const dashIdx = finding.id.indexOf("-");
+  const ruleFamily = dashIdx === -1 ? finding.id : finding.id.slice(0, dashIdx);
   return {
     rule: finding.id,
+    ruleFamily,
+    findingId: finding.id,
     engine: spec?.engine ?? "Internal heuristic",
     module: spec?.module ?? "src/features/osint/_shared/scoring.ts",
     remediation: RULE_REMEDIATION[finding.id] ?? CATEGORY_REMEDIATION[finding.category],
