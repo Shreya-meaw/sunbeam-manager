@@ -41,6 +41,7 @@ import OsintHistoryPage from "@/features/osint/pages/OsintHistoryPage";
 import OsintHistoryDetailPage from "@/features/osint/pages/OsintHistoryDetailPage";
 import OsintDebugPanel from "@/features/osint/pages/OsintDebugPanel";
 import IntegrationsSettings from "@/pages/dashboard/IntegrationsSettings";
+import ReactivateAccountsPage from "@/pages/dashboard/ReactivateAccountsPage";
 
 const queryClient = new QueryClient();
 
@@ -87,6 +88,7 @@ const App = () => (
                   <Route path="/dashboard/government-guide" element={<GovernmentGuide />} />
                   <Route path="/dashboard/emotional-support" element={<EmotionalSupport />} />
                   <Route path="/dashboard/settings/integrations" element={<IntegrationsSettings />} />
+                  <Route path="/dashboard/settings/reactivate-accounts" element={<ReactivateAccountsPage />} />
                 </Route>
               </Route>
               <Route path="*" element={<NotFound />} />

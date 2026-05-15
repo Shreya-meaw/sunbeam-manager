@@ -9,7 +9,7 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { NavLink } from "@/components/navigation/NavLink";
-import { Shield, LayoutDashboard, Compass, Image, Search, Users, Mail, Globe, FileWarning, Upload, Fingerprint, Landmark, Heart, ScanSearch, History, Bug, Settings } from "lucide-react";
+import { Shield, LayoutDashboard, Compass, Image, Search, Users, Mail, Globe, FileWarning, Upload, Fingerprint, Landmark, Heart, ScanSearch, History, Bug, Settings, UserCheck } from "lucide-react";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const navItems = [
@@ -35,6 +35,7 @@ const toolItems = [
 // Items only shown when useIsAdmin() returns true.
 const adminItems = [
   { title: "Integration Settings", url: "/dashboard/settings/integrations", icon: Settings },
+  { title: "Reactivate Accounts", url: "/dashboard/settings/reactivate-accounts", icon: UserCheck },
   { title: "OSINT Debug", url: "/dashboard/osint/debug", icon: Bug },
 ];
 
