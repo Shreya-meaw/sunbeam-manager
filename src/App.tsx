@@ -88,6 +88,7 @@ const App = () => (
                   <Route path="/dashboard/government-guide" element={<GovernmentGuide />} />
                   <Route path="/dashboard/emotional-support" element={<EmotionalSupport />} />
                   <Route path="/dashboard/settings/integrations" element={<IntegrationsSettings />} />
+                  <Route path="/dashboard/settings/reactivate-accounts" element={<ReactivateAccountsPage />} />
                 </Route>
               </Route>
               <Route path="*" element={<NotFound />} />
