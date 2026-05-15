@@ -35,6 +35,7 @@ const toolItems = [
 // Items only shown when useIsAdmin() returns true.
 const adminItems = [
   { title: "Integration Settings", url: "/dashboard/settings/integrations", icon: Settings },
+  { title: "Reactivate Accounts", url: "/dashboard/settings/reactivate-accounts", icon: UserCheck },
   { title: "OSINT Debug", url: "/dashboard/osint/debug", icon: Bug },
 ];
 
