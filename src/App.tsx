@@ -41,6 +41,7 @@ import OsintHistoryPage from "@/features/osint/pages/OsintHistoryPage";
 import OsintHistoryDetailPage from "@/features/osint/pages/OsintHistoryDetailPage";
 import OsintDebugPanel from "@/features/osint/pages/OsintDebugPanel";
 import IntegrationsSettings from "@/pages/dashboard/IntegrationsSettings";
+import ReactivateAccountsPage from "@/pages/dashboard/ReactivateAccountsPage";
 
 const queryClient = new QueryClient();
 
