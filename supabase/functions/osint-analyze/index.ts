@@ -101,9 +101,44 @@ async function analyzeUrl(input: string): Promise<{ findings: Finding[]; sources
 async function analyzeEmail(input: string): Promise<{ findings: Finding[]; sources: string[]; raw: unknown }> {
   const key = Deno.env.get("ABSTRACT_EMAIL_API_KEY");
   if (!key) throw new Error("ABSTRACT_EMAIL_API_KEY is not configured");
-  const res = await fetch(`https://emailvalidation.abstractapi.com/v1/?api_key=${key}&email=${encodeURIComponent(input)}`);
-  if (!res.ok) throw new Error(`Abstract email failed: ${res.status}`);
-  const data: any = await res.json();
+  const q = `?api_key=${encodeURIComponent(key)}&email=${encodeURIComponent(input)}`;
+  let res = await fetch(`https://emailvalidation.abstractapi.com/v1/${q}`);
+  let data: any = null;
+  if (res.ok) {
+    data = await res.json();
+  } else {
+    await res.body?.cancel();
+    // Newer Abstract keys only work with the Email Reputation API.
+    const rep = await fetch(`https://emailreputation.abstractapi.com/v1/${q}`);
+    if (rep.ok) {
+      const r: any = await rep.json();
+      data = {
+        is_disposable_email: { value: Boolean(r.email_quality?.is_disposable) },
+        is_free_email: { value: Boolean(r.email_quality?.is_free_email) },
+        is_role_email: { value: Boolean(r.email_quality?.is_role) },
+        is_mx_found: { value: r.email_deliverability?.is_mx_valid ?? true },
+        is_smtp_valid: { value: r.email_deliverability?.is_smtp_valid ?? true },
+        deliverability: String(r.email_deliverability?.status ?? "").toUpperCase(),
+        quality_score: r.email_quality?.score,
+      };
+    } else {
+      await rep.body?.cancel();
+      console.error(`Abstract email failed: ${res.status} / ${rep.status}`);
+      return {
+        findings: [{
+          id: "em-unavailable",
+          title: "Email validation service unavailable",
+          severity: 0,
+          category: "metadata",
+          detail: rep.status === 401 || res.status === 401
+            ? "The email validation API key was rejected. An admin should update the Abstract API key."
+            : "The email validation service could not be reached. Try again later.",
+        }],
+        sources: [],
+        raw: null,
+      };
+    }
+  }
   const findings: Finding[] = [];
   if (data.is_disposable_email?.value) findings.push({ id: "em-disp", title: "Disposable email address", severity: 70, category: "reputation", detail: "This email uses a temporary/disposable provider — often abused for fraud." });
   if (data.is_free_email?.value) findings.push({ id: "em-free", title: "Free email provider", severity: 15, category: "metadata" });
