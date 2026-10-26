@@ -67,10 +67,12 @@ async function dnsSignals(domain: string): Promise<Signal[]> {
     out.push({ id: "dns-unavailable", title: "DNS lookup unavailable", severity: 0, category: "metadata", source: src });
     return out;
   }
-  if (mx.length === 0) {
-    out.push({ id: "dns-mx-none", title: `No mail servers (MX) for ${domain}`, detail: "This domain cannot receive email, so the address is likely not real.", severity: 60, category: "metadata", source: src });
+  // A "null MX" ("0 .") explicitly declares that the domain accepts no mail.
+  const realMx = mx.filter((r) => !/^\s*0\s+\.\s*$/.test(r));
+  if (realMx.length === 0) {
+    out.push({ id: "dns-mx-none", title: `No mail servers (MX) for ${domain}`, detail: "This domain cannot receive email, so the address is likely not real or not in use.", severity: 60, category: "metadata", source: src });
   } else {
-    out.push({ id: "dns-mx-ok", title: `Mail servers found for ${domain}`, detail: mx.slice(0, 3).join(", "), severity: 5, category: "metadata", source: src });
+    out.push({ id: "dns-mx-ok", title: `Mail servers found for ${domain}`, detail: realMx.slice(0, 3).join(", "), severity: 5, category: "metadata", source: src });
   }
   const spf = (txt ?? []).find((t) => t.toLowerCase().startsWith("v=spf1"));
   out.push(spf
