@@ -76,11 +76,11 @@ async function dnsSignals(domain: string): Promise<Signal[]> {
   }
   const spf = (txt ?? []).find((t) => t.toLowerCase().startsWith("v=spf1"));
   out.push(spf
-    ? { id: "dns-spf-ok", title: "SPF record present", detail: spf.slice(0, 160), severity: 0, category: "metadata", source: src }
+    ? { id: "dns-spf-ok", title: "SPF record present", detail: spf.slice(0, 500), severity: 0, category: "metadata", source: src }
     : { id: "dns-spf-none", title: "No SPF record", detail: "The domain does not publish which servers may send its mail, making spoofing easier.", severity: 25, category: "reputation", source: src });
   const dm = (dmarc ?? []).find((t) => t.toLowerCase().startsWith("v=dmarc1"));
   out.push(dm
-    ? { id: "dns-dmarc-ok", title: "DMARC policy present", detail: dm.slice(0, 160), severity: 0, category: "metadata", source: src }
+    ? { id: "dns-dmarc-ok", title: "DMARC policy present", detail: dm.slice(0, 500), severity: 0, category: "metadata", source: src }
     : { id: "dns-dmarc-none", title: "No DMARC policy", detail: "Spoofed mail claiming to be from this domain is less likely to be blocked.", severity: 20, category: "reputation", source: src });
   return out;
 }
