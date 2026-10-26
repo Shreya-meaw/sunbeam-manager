@@ -40,6 +40,7 @@ import OsintModule from "@/features/osint/OsintModule";
 import OsintHistoryPage from "@/features/osint/pages/OsintHistoryPage";
 import OsintHistoryDetailPage from "@/features/osint/pages/OsintHistoryDetailPage";
 import OsintDebugPanel from "@/features/osint/pages/OsintDebugPanel";
+import EmailAiAssessmentPage from "@/features/osint/pages/EmailAiAssessmentPage";
 import IntegrationsSettings from "@/pages/dashboard/IntegrationsSettings";
 import ReactivateAccountsPage from "@/pages/dashboard/ReactivateAccountsPage";
 
@@ -77,6 +78,7 @@ const App = () => (
                   <Route path="/dashboard/osint/history" element={<OsintHistoryPage />} />
                   <Route path="/dashboard/osint/history/:id" element={<OsintHistoryDetailPage />} />
                   <Route path="/dashboard/osint/debug" element={<OsintDebugPanel />} />
+                  <Route path="/dashboard/osint/email-ai" element={<EmailAiAssessmentPage />} />
                   <Route path="/dashboard/image-risk" element={<ImageRiskAnalyzer />} />
                   <Route path="/dashboard/reverse-image" element={<ReverseImageSearch />} />
                   <Route path="/dashboard/username-osint" element={<UsernameOSINT />} />

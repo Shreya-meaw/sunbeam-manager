@@ -9,7 +9,7 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { NavLink } from "@/components/navigation/NavLink";
-import { Shield, LayoutDashboard, Compass, Image, Search, Users, Mail, Globe, FileWarning, Upload, Fingerprint, Landmark, Heart, ScanSearch, History, Bug, Settings, UserCheck } from "lucide-react";
+import { Shield, LayoutDashboard, Compass, Image, Search, Users, Mail, Globe, FileWarning, Upload, Fingerprint, Landmark, Heart, ScanSearch, History, Bug, Settings, UserCheck, Sparkles } from "lucide-react";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const navItems = [
@@ -18,6 +18,7 @@ const navItems = [
 
 const toolItems = [
   { title: "OSINT Intelligence", url: "/dashboard/osint", icon: ScanSearch },
+  { title: "AI Email Assessment", url: "/dashboard/osint/email-ai", icon: Sparkles },
   { title: "Scan History", url: "/dashboard/osint/history", icon: History },
   { title: "Incident Navigator", url: "/dashboard/incident-navigator", icon: Compass },
   { title: "Image Risk Analyzer", url: "/dashboard/image-risk", icon: Image },
