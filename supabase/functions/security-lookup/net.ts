@@ -42,7 +42,7 @@ export async function dns(name: string, type: DnsType): Promise<string[] | null>
   const typeCode: Record<DnsType, number> = { A: 1, NS: 2, CNAME: 5, SOA: 6, PTR: 12, MX: 15, TXT: 16, AAAA: 28, CAA: 257 };
   return (r.data.Answer ?? [])
     .filter((a) => a.type === typeCode[type])
-    .map((a) => a.data.replace(/^"|"$/g, "").replace(/"\s+"/g, ""));
+    .map((a) => (type === "TXT" ? a.data.replace(/^"|"$/g, "").replace(/"\s+"/g, "") : a.data));
 }
 
 export async function md5Hex(input: string): Promise<string> {
