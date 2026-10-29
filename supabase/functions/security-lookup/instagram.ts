@@ -124,7 +124,8 @@ async function fromHtml(username: string): Promise<Section | null> {
       html.match(new RegExp(`<meta[^>]*property="${attr}"[^>]*content="([^"]*)"`))?.[1] ??
       html.match(new RegExp(`<meta[^>]*content="([^"]*)"[^>]*(?:property|name)="${attr}"`))?.[1];
     const title = meta("og:title");
-    if (!title) return empty("ig-info", "Instagram profile (info / propic)", "Instagram public profile", `No Instagram account named @${username} was found.`);
+    // A real profile page's title contains "(@username)"; anything else is the login wall.
+    if (!title || !decode(title).toLowerCase().includes(`(@${username.toLowerCase()})`)) return null;
     const desc = decode(meta("og:description") ?? "");
     const longDesc = decode(meta("description") ?? "");
     const counts = desc.match(/^([\d.,KMB]+) Followers, ([\d.,KMB]+) Following, ([\d.,KMB]+) Posts/i);
@@ -161,5 +162,5 @@ export async function instagramLookup(username: string, highlights: Highlight[])
   }
   const html = await fromHtml(username);
   if (html) return [html];
-  return [unavailable("ig-info", "Instagram profile (info / propic)", "Instagram public profile", "Instagram is blocking automated lookups right now. Use the profile link below to view it manually.")];
+  return [unavailable("ig-info", "Instagram profile (info / propic)", "Instagram public profile", "Instagram did not return this profile. Either the account does not exist, or Instagram is blocking automated lookups right now — open the profile link below to check manually.")];
 }
