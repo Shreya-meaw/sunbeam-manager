@@ -57,7 +57,7 @@ export const DashboardSidebar = () => {
             {navItems.map((item) => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton asChild>
-                  <NavLink to={item.url} end activeClassName="bg-sidebar-accent text-primary font-medium">
+                  <NavLink to={item.url} end activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium">
                     <item.icon className="h-4 w-4 mr-2" />
                     <span>{item.title}</span>
                   </NavLink>
@@ -74,7 +74,7 @@ export const DashboardSidebar = () => {
             {toolItems.map((item) => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton asChild>
-                  <NavLink to={item.url} end activeClassName="bg-sidebar-accent text-primary font-medium">
+                  <NavLink to={item.url} end activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium">
                     <item.icon className="h-4 w-4 mr-2" />
                     <span>{item.title}</span>
                   </NavLink>
@@ -92,7 +92,7 @@ export const DashboardSidebar = () => {
               {adminItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <NavLink to={item.url} end activeClassName="bg-sidebar-accent text-primary font-medium">
+                    <NavLink to={item.url} end activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium">
                       <item.icon className="h-4 w-4 mr-2" />
                       <span>{item.title}</span>
                     </NavLink>
