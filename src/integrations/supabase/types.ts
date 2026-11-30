@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      abuse_reports: {
+        Row: {
+          created_at: string
+          description: string
+          evidence: Json
+          id: string
+          incident_type: string
+          profile_link: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          evidence?: Json
+          id?: string
+          incident_type: string
+          profile_link?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          evidence?: Json
+          id?: string
+          incident_type?: string
+          profile_link?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       commissioning: {
         Row: {
           commissioning_report: string | null
